@@ -1,6 +1,7 @@
 <?php
 
 class CTU_FIT_2FA_KD_Core
+
 {
     const ENABLED_2FA = 'CTU_FIT_2FA_KD_ENABLED_2FA';
     const PROFILE_CALIBRATED = 'CTU_FIT_2FA_KD_PROFILE_CALIBRATED';
@@ -13,12 +14,10 @@ class CTU_FIT_2FA_KD_Core
 
     public static function add_hooks()
     {
-        add_action('show_user_profile', array(__CLASS__, 'plugin_options'));
-        add_action('personal_options_update', array(__CLASS__, 'plugin_options_update'));
 
-        add_action('wp_login', array(__CLASS__, 'wp_login'));
+        add_action('wp_login', array(__CLASS__, 'wp_login'), 10, 2);
         add_action('login_form_use_2fa_method', array(__CLASS__, 'login_form_use_2fa_method'));
-
+        add_action('admin_menu', array(__CLASS__, 'add_admin_menu'));
 
     }
 
@@ -34,29 +33,74 @@ class CTU_FIT_2FA_KD_Core
     }
 
 
-    public static function plugin_options($user)
+    public static function add_admin_menu()
     {
-        $user_id = $user->ID;
-        $enabled = get_user_meta($user_id, self::ENABLED_2FA, true);
-        $profile_calibrated = get_user_meta($user_id, self::PROFILE_CALIBRATED, true);
-        $set_profile_url = site_url('wp-login.php?action=set_2fa_profile');
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/plugin_settings.php';
+        add_menu_page(
+            '2FA Keystroke Dynamics',           // page title
+            '2FA Keystroke Dynamics',           // menu text
+            'exist',                            // capability
+            '2fa-keystroke-dynamics',                        // menu slug
+            array(__CLASS__, 'settings_page'),  // page content callback
+            'dashicons-lock',                   // menu icon
+            6                                   // menu position
+        );
+
+        add_submenu_page(
+            '2fa-keystroke-dynamics',                        // parent slug
+            'Settings',                         // page title
+            'Settings',                         // submenu text
+            'exist',                            // capability
+            '2fa-keystroke-dynamics-settings',               // submenu slug
+            array(__CLASS__, 'settings_page')   // page content callback
+        );
+
+        add_submenu_page(
+            '2fa-keystroke-dynamics',                        // parent slug
+            'Calibrate Profile',                // page title
+            'Calibrate Profile',                // submenu text
+            'exist',                            // capability
+            '2fa-keystroke-dynamics-calibrate',                 // submenu slug
+            array('CTU_FIT_2FA_KD_Keystroke', 'html_calibrate_form')     // page content callback
+        );
+
+        remove_submenu_page('2fa-keystroke-dynamics', '2fa-keystroke-dynamics');
     }
 
-    public static function plugin_options_update($user_id)
+
+    public static function settings_page()
     {
-        if (current_user_can('edit_user', $user_id)) {
-            $enabled = isset($_POST["enable-2fa"]);
-            update_user_meta($user_id, self::ENABLED_2FA, $enabled);
+
+        $current_user_id = get_current_user_id();
+        if (isset($_POST['submit'])) {
+            check_admin_referer('ctu_fit_2fa_kd_settings_save', 'CTU_FIT_2FA_KD_Security');
+
+            $option_value = isset($_POST['enable']) ? 1 : 0;
+
+            update_user_meta($current_user_id, self::ENABLED_2FA, $option_value);
+
+            add_settings_error(
+                'ctu_fit_2fa_kd_messages',
+                'ctu_fit_2fa_kd_message',
+                'Settings saved.',
+                'updated'
+            );
         }
+        $user_option = get_user_meta($current_user_id, self::ENABLED_2FA, true);
+        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/settings.php';
     }
 
 
-    public static function wp_login()
+    public static function wp_login($user_login, $user)
     {
         $nonce = 'todo';
         $use_email_url = self::use_email_method_url($nonce);
-        CTU_FIT_2FA_KD_Keystroke::html_form($use_email_url, $nonce);
+        $redirect_url = home_url();
+
+        global $interim_login;
+
+        $interim_login = 'success';
+
+        CTU_FIT_2FA_KD_Keystroke::html_verify_form($user->user_login, $use_email_url, $nonce, $redirect_url);
         exit;
     }
 
@@ -73,29 +117,29 @@ class CTU_FIT_2FA_KD_Core
     {
         return add_query_arg([
             'action' => 'use_2fa_method',
-            'method' =>    self::EMAIL_METHOD,
+            'method' => self::EMAIL_METHOD,
             self::NONCE => $nonce,
         ], wp_login_url());
     }
 
     public static function login_form_use_2fa_method()
     {
+        $user_login = !empty($_REQUEST['user_login']) ? $_REQUEST['user_login'] : '';
         $nonce = !empty($_REQUEST['nonce']) ? $_REQUEST['nonce'] : '';
+        $redirect_url = home_url();
         // verify nonce
         // generate new nonce
         $method = !empty($_REQUEST['method']) ? $_REQUEST['method'] : '';
         switch ($method) {
             case self::EMAIL_METHOD:
-                CTU_FIT_2FA_KD_Email::html_form(self::use_keystroke_dynamics_method_url($nonce), $nonce);
+                CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($nonce), $nonce);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
-                CTU_FIT_2FA_KD_Keystroke::html_form(self::use_email_method_url($nonce), $nonce);
+                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, self::use_email_method_url($nonce), $nonce, $redirect_url);
                 break;
             default:
                 wp_die('Unsupported 2FA method.');
         }
         exit;
     }
-
-
 }
