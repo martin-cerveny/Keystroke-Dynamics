@@ -3,9 +3,9 @@
 class CTU_FIT_2FA_KD_Keystroke
 {
     const PROFILE_DATABASE_KEY = 'ctu_fit_2fa_kd_profile';
-    const PHRASE_TO_TYPE = 'The quick brown fox jumps over the lazy dog.';
+    const PHRASE_TO_TYPE = 'The quick brown fox jumps over the lazy dog';
     const MAX_TYPO_RATIO = 0.1;
-    const PROFILE_CALIBRATION_SAMPLE_COUNT = 1;
+    const PROFILE_CALIBRATION_SAMPLE_COUNT = 3;
 
     public static function add_hooks()
     {
@@ -261,16 +261,9 @@ class CTU_FIT_2FA_KD_Keystroke
 
         wp_enqueue_style('ctu_fit_2fa_keystroke_dynamics_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_kd_send_verify', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/send_verify.js', array('ctu_fit_2fa_kd_messages'), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_kd_keystroke', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/keystroke.js', array('ctu_fit_2fa_kd_send_verify'), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_kd_keystroke', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/keystroke.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_kd_send_verify', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/send_verify.js', array('ctu_fit_2fa_kd_messages', 'ctu_fit_2fa_kd_keystroke'), CTU_FIT_2FA_PLUGIN_VERSION, true);
 
-        wp_localize_script(
-            'ctu_fit_2fa_kd_keystroke',
-            'variablesKeystroke',
-            array(
-                'phrase' => $phrase,
-            )
-        );
 
         wp_localize_script(
             'ctu_fit_2fa_kd_send_verify',
@@ -279,7 +272,9 @@ class CTU_FIT_2FA_KD_Keystroke
                 'user_login' => $user_login,
                 'nonce' => $nonce,
                 'verify_url' => esc_url($verify_url),
-                'redirect' => esc_url($redirect_url)
+                'redirect' => esc_url($redirect_url),
+                'phrase' => $phrase,
+                'typoRatioTolerance' => self::MAX_TYPO_RATIO
             )
         );
 
@@ -307,16 +302,9 @@ class CTU_FIT_2FA_KD_Keystroke
 
         wp_enqueue_style('ctu_fit_2fa_kd_calibrate', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_kd_send_calibrate', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/send_calibrate.js', array('ctu_fit_2fa_kd_messages'), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_kd_keystroke', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/keystroke.js', array('ctu_fit_2fa_kd_send_calibrate'), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_kd_keystroke', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/keystroke.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_kd_send_calibrate', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/send_calibrate.js', array('ctu_fit_2fa_kd_messages', 'ctu_fit_2fa_kd_keystroke'), CTU_FIT_2FA_PLUGIN_VERSION, true);
 
-        wp_localize_script(
-            'ctu_fit_2fa_kd_keystroke',
-            'variablesKeystroke',
-            array(
-                'phrase' => $phrase,
-            )
-        );
 
         wp_localize_script(
             'ctu_fit_2fa_kd_send_calibrate',
@@ -324,7 +312,10 @@ class CTU_FIT_2FA_KD_Keystroke
             array(
                 'user_login' => $user_login,
                 'nonce' => $nonce,
-                'calibrate_url' => $calibrate_url
+                'calibrate_url' => $calibrate_url,
+                'phrase' => $phrase,
+                'typoRatioTolerance' => self::MAX_TYPO_RATIO,
+                'sampleCount' => self::PROFILE_CALIBRATION_SAMPLE_COUNT
             )
         );
 

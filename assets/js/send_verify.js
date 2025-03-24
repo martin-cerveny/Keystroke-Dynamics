@@ -17,8 +17,7 @@ function send_keystroke_data(keys){
         .then(result => {
 
             if (result.success){
-                showMessage(result.message, 'success');
-                // window.location.replace(variablesSendVerify.redirect);
+                window.location.replace(variablesSendVerify.redirect);
             } else {
                 showMessage(result.message, 'error');
             }
@@ -26,6 +25,69 @@ function send_keystroke_data(keys){
 
         })
         .catch(error => {
-            console.error("Chyba při odesílání dat:", error);
+            showMessage("Could not send the data.")
         });
 }
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    // Elements
+    const inputField = document.getElementById("keystroke-input");
+    const clearButton = document.getElementById("clear-button");
+    const form = document.getElementById("form");
+
+
+    let keyEvents = [];
+
+    inputField.addEventListener("keydown", function (e) {
+        const now = performance.now();
+        keyEvents.push({
+            type: "down",
+            code: e.code,
+            key: e.key,
+            time: now,
+        });
+
+    });
+
+    inputField.addEventListener("keyup", function (e) {
+        const now = performance.now();
+        keyEvents.push({
+            type: "up",
+            code: e.code,
+            key: e.key,
+            time: now,
+        });
+    });
+
+    function reset() {
+        inputField.value = "";
+        keyEvents = [];
+        inputField.focus();
+    }
+
+    reset();
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const target = variablesSendVerify.phrase;
+        const keys = keyEventsToVectors(keyEvents);
+        const [typo, result] = editDistance(keys, target);
+        const maxTypoRatio = parseFloat(variablesSendVerify.typoRatioTolerance);
+        const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target));
+        if(typo <= maxTypo){
+            send_keystroke_data(result);
+        } else {
+            showMessage("Your input contains too many typos. Please try again.")
+        }
+
+        reset();
+    });
+
+
+    clearButton.addEventListener("click", reset);
+
+
+});

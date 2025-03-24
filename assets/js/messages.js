@@ -3,13 +3,13 @@ function showMessage(message, type = 'error') {
 
     switch (type){
         case 'error':
-            msgBox.className = 'keystroke-message error';
+            msgBox.className = 'keystroke-message keystroke-error-message';
             break;
         case 'processing':
-            msgBox.className = 'keystroke-message error';
+            msgBox.className = 'keystroke-message keystroke-processing-message';
             break;
         case 'success':
-            msgBox.className = 'keystroke-message success';
+            msgBox.className = 'keystroke-message keystroke-success-message';
             break;
         default:
             msgBox.className = 'keystroke-message';
@@ -24,5 +24,5 @@ function showMessage(message, type = 'error') {
 function hideMessage() {
     const msgBox = document.getElementById('message');
     msgBox.textContent = '';
-    msgBox.className = 'form-message';
+    msgBox.className = 'keystroke-message';
 }

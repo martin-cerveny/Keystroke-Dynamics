@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
                 <input id="keystroke-input" class="keystroke-input" type="text" placeholder="Type here" autocomplete="off">
                 <div id="buttons" class="buttons">
                     <button id="clear-button" class="secondary-button" type="button">Clear</button>
-                    <button id="submit-button" class="primary-button" type="submit">Submit</button>
+                    <button id="submit-button" class="primary-button" type="submit">Next</button>
                 </div>
             </form>
         </div>

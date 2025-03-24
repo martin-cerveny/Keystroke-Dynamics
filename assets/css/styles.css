@@ -75,22 +75,22 @@ input:focus {
     align-items: center;
 }
 
-.keystroke-message.error {
+.keystroke-message.keystroke-error-message {
     background-color: #fef2f2;
     color: #b91c1c;
-    border: 1px solid #fca5a5;
+    border: 1px solid #c33f1d;
 }
 
-.keystroke-message.processing {
+.keystroke-message.keystroke-processing-message {
     background-color: #eff6ff;
     color: #1e40af;
-    border: 1px solid #93c5fd;
+    border: 1px solid #2768c3;
 }
 
-.keystroke-message.success {
-    background-color: #ecfdf5;
+.keystroke-message.keystroke-success-message {
+    background-color: #e2f3db;
     color: #065f46;
-    border: 1px solid #6ee7b7;
+    border: 1px solid #0b6b22;
 }
 
 .buttons {
@@ -208,7 +208,7 @@ button:focus-visible {
     font-size: 20px;
     font-weight: 500;
     color: #3c434a;
-    padding: 8px 12px;
+    padding: 8px 5px;
     text-align: center;
     margin-bottom: 12px;
 }

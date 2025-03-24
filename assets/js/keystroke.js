@@ -84,6 +84,8 @@ function editDistance(source, target) {
                 }
 
             }
+            console.log(s, t);
+            console.log(options);
             matrix[s][t] = options;
         }
     }
@@ -98,22 +100,28 @@ function editDistance(source, target) {
 
     let index = {s: 0, t: 0};
 
-    while (index.t < targetLength) {
-        const [_, action] = bestChoice(index.s, index.t);
+    let [totalScore, currentAction] = bestChoice(index.s, index.t);
 
-        if (action === ACTIONS.MATCH) {
+    while (index.t < targetLength) {
+        if (currentAction === ACTIONS.MATCH) {
+            console.log("matching: ", index.s, " to: ", index.t);
             result[index.t].timeToNextPress = source[index.s].timeToNextPress;
             result[index.t].holdTime = source[index.s].holdTime;
         } else if (index.t > 0) {
+            console.log("here for", index.s, index.t);
             result[index.t - 1].timeToNextPress = null;
             result[index.t].holdTime = null;
             result[index.t].timeToNextPress = null;
         }
-        index = getNextPosition(index.s, index.t, action);
-    }
 
-    const [totalScore, _] = bestChoice(0, 0);
-    return [2 * targetLength - 1 - totalScore, result];
+
+        const newAction = matrix[index.s][index.t][currentAction].nextAction;
+        index = getNextPosition(index.s, index.t, currentAction);
+        currentAction = newAction;
+    }
+    console.log(result);
+
+    return [noTypoScore(target) - totalScore, result];
 }
 
 
@@ -121,100 +129,46 @@ function isPrintableKey(key) {
     return key.length === 1;
 }
 
-
-
-document.addEventListener("DOMContentLoaded", function () {
-    // Elements
-    const inputField = document.getElementById("keystroke-input");
-    const clearButton = document.getElementById("clear-button");
-    const form = document.getElementById("form");
-
-    // Variables
-    let keys = [];
-    let keyEvents = [];
-
-    function reset() {
-        inputField.value = "";
-        keys = [];
-        keyEvents = [];
-        inputField.focus();
+function noTypoScore(phrase){
+    const length = phrase.length;
+    if(length === 0){
+        return 0;
     }
+    return length * 2 - 1;
+}
 
-    reset();
-
-    function keyEventsToVectors() {
-        let previousPressTime = null;
-        let passed = {};
-        for(const event of keyEvents){
-            if(event.type === "down" && isPrintableKey(event.key)){
-                if(previousPressTime){
-                    keys[keys.length - 1].timeToNextPress = event.time - previousPressTime;
-                }
-                keys.push({
-                    key: event.key,
-                    timeToNextPress: null,
-                    holdTime: null
-                });
-                const longHold = passed[event.code];
-                if(longHold){
-                    delete passed[event.code];
-                    keys[longHold.index].holdTime = event.time - longHold.time;
-                }
-                passed[event.code] = {
-                    time: event.time,
-                    index: keys.length - 1
-                }
-                previousPressTime = event.time;
-
-            } else { // up
-                const downKey = passed[event.code];
+function keyEventsToVectors(keyEvents) {
+    let previousPressTime = null;
+    let passed = {};
+    const keys = [];
+    for(const event of keyEvents){
+        if(event.type === "down" && isPrintableKey(event.key)){
+            if(previousPressTime){
+                keys[keys.length - 1].timeToNextPress = event.time - previousPressTime;
+            }
+            keys.push({
+                key: event.key,
+                timeToNextPress: null,
+                holdTime: null
+            });
+            const longHold = passed[event.code];
+            if(longHold){
                 delete passed[event.code];
-                if(downKey){
-                    keys[downKey.index].holdTime = event.time - downKey.time;
-                }
+                keys[longHold.index].holdTime = event.time - longHold.time;
+            }
+            passed[event.code] = {
+                time: event.time,
+                index: keys.length - 1
+            }
+            previousPressTime = event.time;
+
+        } else { // up
+            const downKey = passed[event.code];
+            delete passed[event.code];
+            if(downKey){
+                keys[downKey.index].holdTime = event.time - downKey.time;
             }
         }
     }
-
-    inputField.addEventListener("keydown", function (e) {
-        const now = performance.now();
-        keyEvents.push({
-            type: "down",
-            code: e.code,
-            key: e.key,
-            time: now,
-        });
-
-    });
-
-    inputField.addEventListener("keyup", function (e) {
-        const now = performance.now();
-        keyEvents.push({
-            type: "up",
-            code: e.code,
-            key: e.key,
-            time: now,
-        });
-    });
-
-    form.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        const target = variablesKeystroke.phrase;
-        keyEventsToVectors();
-        console.log(keys);
-        const [missing, result] = editDistance(keys, target);
-        alert(missing);
-
-
-
-
-        send_keystroke_data(result);
-        reset();
-    });
-
-
-    clearButton.addEventListener("click", reset);
-
-
-});
+    return keys;
+}
