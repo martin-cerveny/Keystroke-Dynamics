@@ -15,6 +15,7 @@ class CTU_FIT_2FA_KD_Email
     public static function get_resend_url(){
         return rest_url('ctu-fit-2fa-kd/v1/2fa-resend-email');
     }
+
     public static function html_form($user_login, $use_keystroke_dynamics_url, $nonce)
     {
 
@@ -23,7 +24,8 @@ class CTU_FIT_2FA_KD_Email
 
 
         wp_enqueue_style('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
-        wp_enqueue_script('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/email.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/email.js', array('ctu_fit_2fa_kd_messages'), CTU_FIT_2FA_PLUGIN_VERSION, true);
         wp_localize_script('ctu_fit_2fa_email_form', 'variables', array(
             'user_login' => $user_login,
             'nonce' => $nonce,
@@ -36,7 +38,6 @@ class CTU_FIT_2FA_KD_Email
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/email_code_form.php';
     }
 
-
     public static function register_verify_route()
     {
         register_rest_route('ctu-fit-2fa-kd/v1', '/2fa-verify-email', array(
@@ -46,9 +47,7 @@ class CTU_FIT_2FA_KD_Email
             'args' => array(
                 'user_login' => array(
                     'required' => true,
-                    'validate_callback' => function ($param, $request, $key) {
-                        return is_string($param);
-                    },
+                    'validate_callback' => 'username_exists',
                     'sanitize_callback' => 'sanitize_text_field',
                 ),
                 'nonce' => array(
@@ -69,6 +68,30 @@ class CTU_FIT_2FA_KD_Email
         ));
     }
 
+    public static function verify_code(WP_REST_Request $request)
+    {
+        $user_login = $request->get_param('user_login');
+        $nonce = $request->get_param('nonce');
+        $code = $request->get_param('code');
+
+        // check nonce
+        // check code
+
+        // if ok
+        return rest_ensure_response(array(
+            'success' => true,
+            'message' => 'Oou'
+        ));
+
+        // else
+        // generate new nonce
+        return rest_ensure_response(array(
+            'success' => false,
+            'nonce' => $nonce,
+            'message' => 'Invalid code.'
+        ));
+
+    }
 
     public static function register_resend_email_route()
     {
@@ -101,7 +124,7 @@ class CTU_FIT_2FA_KD_Email
         // check nonce
 
         // resend email
-
+        sleep(5);
         // generate new nonce
 
         return rest_ensure_response(array(
@@ -109,32 +132,6 @@ class CTU_FIT_2FA_KD_Email
             'nonce' => $nonce,
             'message' => 'Email sent.'
         ));
-    }
-
-
-    public static function verify_code(WP_REST_Request $request)
-    {
-        $user_login = $request->get_param('user_login');
-        $nonce = $request->get_param('nonce');
-        $code = $request->get_param('code');
-
-        // check nonce
-        // check code
-
-        // if ok
-        return rest_ensure_response(array(
-            'success' => true,
-            'message' => 'Oou'
-        ));
-
-        // else
-        // generate new nonce
-        return rest_ensure_response(array(
-            'success' => false,
-            'nonce' => $nonce,
-            'message' => 'Invalid code.'
-        ));
-
     }
 
 }

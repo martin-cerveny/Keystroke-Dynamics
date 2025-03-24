@@ -32,11 +32,9 @@ function send_keystroke_data(keys){
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Elements
     const inputField = document.getElementById("keystroke-input");
     const clearButton = document.getElementById("clear-button");
     const form = document.getElementById("form");
-
 
     let keyEvents = [];
 
@@ -86,8 +84,5 @@ document.addEventListener("DOMContentLoaded", function () {
         reset();
     });
 
-
     clearButton.addEventListener("click", reset);
-
-
 });

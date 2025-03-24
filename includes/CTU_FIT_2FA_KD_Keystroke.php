@@ -3,7 +3,7 @@
 class CTU_FIT_2FA_KD_Keystroke
 {
     const PROFILE_DATABASE_KEY = 'ctu_fit_2fa_kd_profile';
-    const PHRASE_TO_TYPE = 'The quick brown fox jumps over the lazy dog';
+    const PHRASE_TO_TYPE = 'Type to enter';
     const MAX_TYPO_RATIO = 0.1;
     const PROFILE_CALIBRATION_SAMPLE_COUNT = 3;
 
@@ -119,7 +119,9 @@ class CTU_FIT_2FA_KD_Keystroke
         register_rest_route('ctu-fit-2fa-kd/v1', '/2fa-calibrate-keystroke', array(
             'methods' => 'POST',
             'callback' => array(__CLASS__, 'calibrate_keystroke'),
-            'permission_callback' => '__return_true',
+            'permission_callback' => function () {
+                return is_user_logged_in();
+            },
             'args' => array(
                 'nonce' => array(
                     'required' => true,
@@ -225,6 +227,16 @@ class CTU_FIT_2FA_KD_Keystroke
     public static function calibrate_keystroke(WP_REST_Request $request)
     {
 
+        $nonce = $request->get_header('X-WP-Nonce');
+
+        if (!wp_verify_nonce($nonce, 'wp_rest')) {
+            return new WP_Error('rest_invalid_nonce', 'Invalid nonce', array('status' => 403));
+        }
+
+        if (!is_user_logged_in()) {
+            return new WP_Error('rest_forbidden', 'You must be logged in to access this endpoint.', array('status' => 403));
+        }
+
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         $profile = $request->get_param('profile');
@@ -295,7 +307,7 @@ class CTU_FIT_2FA_KD_Keystroke
     public static function html_calibrate_form()
     {
         $user = wp_get_current_user();
-        $nonce = CTU_FIT_2FA_KD_Security::generate_nonce($user->ID);
+        $nonce = wp_create_nonce('wp_rest');
         $user_login = $user->user_login;
         $calibrate_url = self::get_calibrate_url();
         $phrase = self::get_phrase_for_user($user->ID);

@@ -1,14 +1,10 @@
-
-
-function submitCode(event) {
-    event.preventDefault();
+function submitCode(code) {
 
     hideMessage();
-
     const payload = {
-        user_login: "mates",
-        nonce: "xx",
-        code: input.value.trim(),
+        user_login: variables.user_login,
+        nonce: variables.nonce,
+        code: code,
     };
 
     fetch(variables.verify_url, {
@@ -44,6 +40,8 @@ function resendCode() {
         nonce: variables.nonce,
     };
 
+    showMessage("Sending ...", 'processing');
+
     fetch(variables.resend_url, {
         method: "POST",
         headers: {
@@ -70,13 +68,26 @@ document.addEventListener("DOMContentLoaded", function () {
     const input = document.getElementById("code-input");
     const resendBtn = document.getElementById("resend-button");
     input.focus();
-    // showMessage("");
 
-    form.addEventListener("submit", submitCode);
-    form.addEventListener("submit", submitCode);
-    resendBtn.addEventListener("click", function (){
+
+    resendBtn.addEventListener("click", function () {
         resendCode();
         input.focus();
     });
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        submitCode();
+    });
+
+    input.addEventListener('input', () => {
+        const requiredLength = 6;
+        if (input.value.length === requiredLength) {
+            form.submit();
+            const code = input.value.trim().toUpperCase();
+            submitCode(code);
+        }
+    });
+
 
 });

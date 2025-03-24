@@ -1,11 +1,9 @@
 <?php
 
 class CTU_FIT_2FA_KD_Core
-
 {
     const ENABLED_2FA = 'CTU_FIT_2FA_KD_ENABLED_2FA';
     const PROFILE_CALIBRATED = 'CTU_FIT_2FA_KD_PROFILE_CALIBRATED';
-
     const NONCE = 'nonce';
 
     const EMAIL_METHOD = 'email';
@@ -31,7 +29,6 @@ class CTU_FIT_2FA_KD_Core
             delete_metadata('user', null, $meta_key, null, true);
         }
     }
-
 
     public static function add_admin_menu()
     {
@@ -66,7 +63,6 @@ class CTU_FIT_2FA_KD_Core
         remove_submenu_page('2fa-keystroke-dynamics', '2fa-keystroke-dynamics');
     }
 
-
     public static function settings_page()
     {
 
@@ -75,6 +71,7 @@ class CTU_FIT_2FA_KD_Core
             check_admin_referer('ctu_fit_2fa_kd_settings_save', 'CTU_FIT_2FA_KD_Security');
 
             $option_value = isset($_POST['enable']) ? 1 : 0;
+
 
             update_user_meta($current_user_id, self::ENABLED_2FA, $option_value);
 
@@ -88,7 +85,6 @@ class CTU_FIT_2FA_KD_Core
         $user_option = get_user_meta($current_user_id, self::ENABLED_2FA, true);
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/settings.php';
     }
-
 
     public static function wp_login($user_login, $user)
     {
@@ -124,12 +120,15 @@ class CTU_FIT_2FA_KD_Core
 
     public static function login_form_use_2fa_method()
     {
-        $user_login = !empty($_REQUEST['user_login']) ? $_REQUEST['user_login'] : '';
-        $nonce = !empty($_REQUEST['nonce']) ? $_REQUEST['nonce'] : '';
-        $redirect_url = home_url();
         // verify nonce
         // generate new nonce
         $method = !empty($_REQUEST['method']) ? $_REQUEST['method'] : '';
+        $user_login = !empty($_REQUEST['user_login']) ? sanitize_text_field($_REQUEST['user_login']) : '';
+        $nonce = !empty($_REQUEST['nonce']) ? sanitize_text_field($_REQUEST['nonce']) : '';
+        $method = !empty($_REQUEST['method']) ? sanitize_text_field($_REQUEST['method']) : '';
+        $redirect_url = !empty($_REQUEST['redirect_to']) ? sanitize_text_field($_REQUEST['redirect_to']) : home_url();
+
+
         switch ($method) {
             case self::EMAIL_METHOD:
                 CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($nonce), $nonce);

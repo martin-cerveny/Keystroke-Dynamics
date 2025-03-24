@@ -11,8 +11,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 ?>
-
-
 <div class="wrap">
     <h2>Calibrate Profile</h2>
     <div id="container" class="container">

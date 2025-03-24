@@ -9,6 +9,7 @@ function send_keystroke_data(profile){
     fetch(variablesSendCalibrate.calibrate_url, {
         method: "POST",
         headers: {
+            'X-WP-Nonce': variablesSendCalibrate.nonce,
             "Content-Type": "application/json"
         },
         body: JSON.stringify(data)
@@ -32,7 +33,7 @@ function send_keystroke_data(profile){
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Elements
+
     const inputField = document.getElementById("keystroke-input");
     const clearButton = document.getElementById("clear-button");
     const form = document.getElementById("form");
@@ -53,8 +54,6 @@ document.addEventListener("DOMContentLoaded", function () {
         profile = [];
         updateSampleNumber();
     }
-
-
 
     function updateSampleNumber(){
         progress.innerText = `${profile.length + 1} / ${variablesSendCalibrate.sampleCount}`;
@@ -83,8 +82,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-
-
     form.addEventListener("submit", function (e) {
         e.preventDefault();
 
@@ -109,9 +106,7 @@ document.addEventListener("DOMContentLoaded", function () {
         clear();
     });
 
-
     clearButton.addEventListener("click", clear);
-
 
     window.addEventListener('beforeunload', function (e) {
        if(profile.length > 0) {
