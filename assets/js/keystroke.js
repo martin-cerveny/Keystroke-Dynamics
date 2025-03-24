@@ -3,74 +3,92 @@ function editDistance(source, target) {
     const targetLength = target.length;
 
     const ACTIONS = {
-        DELETION: 'deletion',
-        SUBSTITUTION: 'substitution',
-        INSERTION: 'insertion'
+        DELETE: 'delete',
+        SUBSTITUTE: 'substitute',
+        INSERT: 'insert',
+        MATCH: 'match'
     };
 
     const createMatrix = (rows, cols) =>
         Array.from({length: rows}, () => Array(cols).fill(null));
 
-    const getNextPositions = (s, t) => ({
-        [ACTIONS.SUBSTITUTION]: {s: s + 1, t: t + 1},
-        [ACTIONS.DELETION]: {s: s + 1, t},
-        [ACTIONS.INSERTION]: {s, t: t + 1}
-    });
-
     const matrix = createMatrix(sourceLength + 1, targetLength + 1);
+
+    function getNextPosition(fromS, fromT, action){
+        switch (action){
+            case ACTIONS.MATCH: return {s: fromS + 1, t: fromT + 1};
+            case ACTIONS.SUBSTITUTE: return {s: fromS + 1, t: fromT + 1};
+            case ACTIONS.DELETE: return {s: fromS + 1, t: fromT};
+            case ACTIONS.INSERT: return {s: fromS, t: fromT + 1};
+        }
+    }
+
+    function bestChoice(s, t){
+        const options = matrix[s][t];
+        const [bestAction, bestValue] = Object.entries(options).reduce(
+            ([bestKey, bestValue], [key, value]) => {
+                if(value.score > bestValue.score) return [key, value];
+                if(value.score < bestValue.score) return [bestKey, bestValue];
+                if(key === ACTIONS.DELETE){ // prefer deletion
+                    return [key, value]
+                }
+                return [bestKey, bestValue];
+            }
+        );
+        return [bestValue.score, bestAction];
+    }
+
+    function bestFromNext(fromS, fromT, action){
+        const nextPosition = getNextPosition(fromS, fromT, action);
+        return bestChoice(nextPosition.s, nextPosition.t);
+    }
+
+    function bestIfMatch(fromS, fromT) {
+        const next = getNextPosition(fromS, fromT, ACTIONS.MATCH);
+        const [scoreFromNext, actionFromNext] = bestFromNext(fromS, fromT, ACTIONS.MATCH);
+
+        if(actionFromNext !== ACTIONS.MATCH && (matrix[next.s][next.t][ACTIONS.MATCH])){
+            const singleMatchScore = 1 + scoreFromNext;
+            const doubleMatchScore = 2 + matrix[next.s][next.t][ACTIONS.MATCH].score;
+            if(doubleMatchScore > singleMatchScore){
+                return [doubleMatchScore, ACTIONS.MATCH];
+            }
+        }
+
+        const scoreGain = actionFromNext === ACTIONS.MATCH ? 2 : 1;
+        return [scoreGain + scoreFromNext, actionFromNext];
+    }
 
     for (let t = targetLength; t >= 0; t--) {
         for (let s = sourceLength; s >= 0; s--) {
-
-            const next = getNextPositions(s, t);
-            let best;
-            let isMatch = false;
+            const options = {};
 
             if (s >= sourceLength) {
-                best = {action: ACTIONS.INSERTION, distance: targetLength - t};
+                options[ACTIONS.INSERT] = {score: 0, nextAction: ACTIONS.INSERT};
             } else if (t >= targetLength) {
-                best = {action: ACTIONS.DELETION, distance: sourceLength - s};
+                options[ACTIONS.DELETE] = {score: 0, nextAction: ACTIONS.DELETE};
             } else {
-                isMatch = source[s].key === target[t];
+                const [scoreIfInsert, nextActionIfInsert] = bestFromNext(s, t, ACTIONS.INSERT);
+                options[ACTIONS.INSERT] = {score: scoreIfInsert, nextAction: nextActionIfInsert};
 
-                const options = [
-                    {
-                        action: ACTIONS.SUBSTITUTION,
-                        distance: matrix[next[ACTIONS.SUBSTITUTION].s][next[ACTIONS.SUBSTITUTION].t].distance + (isMatch ? 0 : 1),
-                        match: isMatch
-                    },
-                    {
-                        action: ACTIONS.DELETION,
-                        distance: 1 + matrix[next[ACTIONS.DELETION].s][next[ACTIONS.DELETION].t].distance,
-                        match: false
-                    },
-                    {
-                        action: ACTIONS.INSERTION,
-                        distance: 1 + matrix[next[ACTIONS.INSERTION].s][next[ACTIONS.INSERTION].t].distance,
-                        match: false
-                    }
-                ];
+                const [scoreIfDelete, nextActionIfDelete] = bestFromNext(s, t, ACTIONS.DELETE);
+                options[ACTIONS.DELETE] = {score: scoreIfDelete, nextAction: nextActionIfDelete};
 
+                const canMatch = source[s].key === target[t];
+                if(canMatch) {
+                    const [scoreIfMatch, nextActionIfMatch] = bestIfMatch(s, t);
+                    options[ACTIONS.MATCH] = {score: scoreIfMatch, nextAction: nextActionIfMatch};
+                } else {
+                    const [scoreIfSubstitute, nextActionIfSubstitute] = bestFromNext(s, t, ACTIONS.SUBSTITUTE);
+                    options[ACTIONS.SUBSTITUTE] = {score: scoreIfSubstitute, nextAction: nextActionIfSubstitute};
+                }
 
-                best = options.reduce((a, b) => {
-                    if (b.distance < a.distance) return b;
-                    if (b.distance > a.distance) return a;
-
-                    if (a.action === ACTIONS.DELETION) return a;
-                    return b;
-                });
-                console.log(best.action);
-                console.log(best.distance);
-                console.log(1 + matrix[next[ACTIONS.DELETION].s][next[ACTIONS.DELETION].t].distance);
             }
-
-            matrix[s][t] = {
-                distance: best.distance,
-                next: next[best.action],
-                match: best.match ?? false
-            };
+            matrix[s][t] = options;
         }
     }
+
+
     const result = Array.from(target).map(() => ({
         timeToNextPress: null,
         holdTime: null
@@ -81,8 +99,9 @@ function editDistance(source, target) {
     let index = {s: 0, t: 0};
 
     while (index.t < targetLength) {
-        const {match, next} = matrix[index.s][index.t];
-        if (match) {
+        const [_, action] = bestChoice(index.s, index.t);
+
+        if (action === ACTIONS.MATCH) {
             result[index.t].timeToNextPress = source[index.s].timeToNextPress;
             result[index.t].holdTime = source[index.s].holdTime;
         } else if (index.t > 0) {
@@ -90,10 +109,11 @@ function editDistance(source, target) {
             result[index.t].holdTime = null;
             result[index.t].timeToNextPress = null;
         }
-        index = next;
+        index = getNextPosition(index.s, index.t, action);
     }
 
-    return [matrix[0][0].distance, result];
+    const [totalScore, _] = bestChoice(0, 0);
+    return [2 * targetLength - 1 - totalScore, result];
 }
 
 
@@ -183,7 +203,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const target = variablesKeystroke.phrase;
         keyEventsToVectors();
         console.log(keys);
-        const [distance, result] = editDistance(keys, target);
+        const [missing, result] = editDistance(keys, target);
+        alert(missing);
 
 
 

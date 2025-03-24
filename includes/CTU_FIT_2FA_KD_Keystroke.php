@@ -3,113 +3,16 @@
 class CTU_FIT_2FA_KD_Keystroke
 {
     const PROFILE_DATABASE_KEY = 'ctu_fit_2fa_kd_profile';
-    const PHRASE_TO_TYPE = 'The quick brown fox jumps over the lazy dog';
-    const MAX_TYPO_COUNT = 100;
+    const PHRASE_TO_TYPE = 'The quick brown fox jumps over the lazy dog.';
+    const MAX_TYPO_RATIO = 0.1;
     const PROFILE_CALIBRATION_SAMPLE_COUNT = 1;
 
-    public static function prepare_keys_for_matching($keys){
-        return $keys;
-    }
-    public static function get_prepared_profile(){
-
-        return [];
-    }
-    public static function matcher($sample, $profile){
-
-        return true;
-    }
     public static function add_hooks()
     {
         add_action('rest_api_init', array(__CLASS__, 'register_verify_route'));
         add_action('rest_api_init', array(__CLASS__, 'register_calibrate_route'));
         add_action('admin_post_set_keystroke_dynamics_profile', array(__CLASS__, 'set_keystroke_dynamics_profile'));
 
-    }
-    public static function validate_keys($param)
-    {
-
-        if (!is_array($param) || count($param) !== strlen(self::PHRASE_TO_TYPE)) {
-            return false;
-        }
-
-
-        foreach ($param as $key) {
-
-            foreach (['timeToNextPress', 'holdTime'] as $field) {
-                if (!array_key_exists($field, $key)){
-                    return false;
-                }
-
-
-                $value = $key[$field];
-
-                if (!is_null($value) && (!is_numeric($value) || $value < 0)) {
-                    return false;
-                }
-            }
-
-        }
-
-
-
-
-
-        // check count of typos
-        // count of typos = number of keys with missing hold time
-        $typoCount = 0;
-        foreach ($param as $key) {
-            if($key['holdTime'] === null){
-                $typoCount++;
-            }
-            if($key['timeToNextPress'] === null){
-                $typoCount++;
-            }
-        }
-
-        if($typoCount > self::MAX_TYPO_COUNT){
-            return false;
-        }
-
-
-
-
-        return true;
-    }
-    public static function sanitize_keys($param) {
-        $sanitized = [];
-        foreach ($param as $item) {
-            foreach (['timeToNextPress', 'holdTime'] as $field) {
-                if (array_key_exists($field, $item) && is_numeric($item[$field])) {
-                    $item[$field] = intval($item[$field]);
-                }
-            }
-            $sanitized[] = $item;
-        }
-        return $sanitized;
-
-
-    }
-
-    public static function validate_profile($param)
-    {
-        if (!is_array($param) || count($param) !== self::PROFILE_CALIBRATION_SAMPLE_COUNT) {
-            return false;
-        }
-        foreach ($param as $sample) {
-            if(!self::validate_keys($sample)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public static function sanitize_profile($param)
-    {
-        $sanitized = [];
-        foreach ($param as $item) {
-            $sanitized[] = self::sanitize_keys($item);
-        }
-        return $sanitized;
     }
 
     public static function register_verify_route()
@@ -145,6 +48,72 @@ class CTU_FIT_2FA_KD_Keystroke
             ),
         ));
     }
+
+    public static function validate_keys($param)
+    {
+
+        if (!is_array($param)) {
+            return false;
+        }
+
+
+        foreach ($param as $key) {
+
+            foreach (['timeToNextPress', 'holdTime'] as $field) {
+                if (!array_key_exists($field, $key)) {
+                    return false;
+                }
+
+
+                $value = $key[$field];
+
+                if (!is_null($value) && (!is_numeric($value) || $value < 0)) {
+                    return false;
+                }
+            }
+
+        }
+
+
+        // check count of typos
+        // count of typos = number of keys with missing hold time
+        $typo_count = 0;
+        $length = count($param);
+
+        foreach ($param as $i => $item) {
+            if ($item['holdTime'] === null) {
+                $typo_count++;
+            }
+            if ($item['timeToNextPress'] === null && $i + 1 < $length) {
+                $typo_count++;
+            }
+        }
+        $vector_length = 2 * $length - 1;
+        $max_typo_count = (int) floor(self::MAX_TYPO_RATIO * $vector_length);
+        if ($typo_count > $max_typo_count) {
+            return false;
+        }
+
+
+        return true;
+    }
+
+    public static function sanitize_keys($param)
+    {
+        $sanitized = [];
+        foreach ($param as $item) {
+            foreach (['timeToNextPress', 'holdTime'] as $field) {
+                if (array_key_exists($field, $item) && is_numeric($item[$field])) {
+                    $item[$field] = intval($item[$field]);
+                }
+            }
+            $sanitized[] = $item;
+        }
+        return $sanitized;
+
+
+    }
+
     public static function register_calibrate_route()
     {
         register_rest_route('ctu-fit-2fa-kd/v1', '/2fa-calibrate-keystroke', array(
@@ -171,12 +140,29 @@ class CTU_FIT_2FA_KD_Keystroke
             ),
         ));
     }
-    public static function get_verify_url(){
-        return rest_url('ctu-fit-2fa-kd/v1/2fa-verify-keystroke-dynamics');
+
+    public static function validate_profile($param)
+    {
+        if (!is_array($param) || count($param) !== self::PROFILE_CALIBRATION_SAMPLE_COUNT) {
+            return false;
+        }
+        foreach ($param as $sample) {
+            if (!self::validate_keys($sample)) {
+                return false;
+            }
+        }
+        return true;
     }
-    public static function get_calibrate_url(){
-        return rest_url('ctu-fit-2fa-kd/v1/2fa-calibrate-keystroke');
+
+    public static function sanitize_profile($param)
+    {
+        $sanitized = [];
+        foreach ($param as $item) {
+            $sanitized[] = self::sanitize_keys($item);
+        }
+        return $sanitized;
     }
+
     public static function verify_keystroke(WP_REST_Request $request)
     {
         $user_login = $request->get_param('user_login');
@@ -184,13 +170,12 @@ class CTU_FIT_2FA_KD_Keystroke
         $keys = $request->get_param('keys');
 
 
-        if(!CTU_FIT_2FA_KD_Security::verify_nonce($nonce, $user_login)){
+        if (!CTU_FIT_2FA_KD_Security::verify_nonce($nonce, $user_login)) {
             return rest_ensure_response(array(
                 'success' => false,
                 'message' => "Something went wrong. Please repeat the login process.",
             ));
         }
-
 
 
         CTU_FIT_2FA_KD_Security::clear_nonce($nonce, $user_login);
@@ -202,12 +187,13 @@ class CTU_FIT_2FA_KD_Keystroke
 
         $match = self::matcher($prepared_keys, $prepared_profile);
 
-        if($match){
+        if ($match) {
 
             CTU_FIT_2FA_KD_Security::log_user_in($user_login);
 
             return rest_ensure_response(array(
                 'success' => true,
+                'message' => "Good"
             ));
 
         } else {
@@ -218,7 +204,26 @@ class CTU_FIT_2FA_KD_Keystroke
             ));
         }
     }
-    public static function calibrate_keystroke(WP_REST_Request $request){
+
+    public static function prepare_keys_for_matching($keys)
+    {
+        return $keys;
+    }
+
+    public static function get_prepared_profile()
+    {
+
+        return [];
+    }
+
+    public static function matcher($sample, $profile)
+    {
+
+        return true;
+    }
+
+    public static function calibrate_keystroke(WP_REST_Request $request)
+    {
 
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
@@ -226,7 +231,7 @@ class CTU_FIT_2FA_KD_Keystroke
 
 
         $user_id = username_exists($user_login);
-        if(!$user_id || !CTU_FIT_2FA_KD_Security::verify_nonce($nonce, $user_id)){
+        if (!$user_id || !CTU_FIT_2FA_KD_Security::verify_nonce($nonce, $user_id)) {
             return rest_ensure_response(array(
                 'success' => false,
                 'message' => "Something went wrong. Please repeat the login process.",
@@ -241,12 +246,12 @@ class CTU_FIT_2FA_KD_Keystroke
             'message' => "Profile successfully updated.",
         ));
     }
-    public static function store_profile($user_id, $profile){
+
+    public static function store_profile($user_id, $profile)
+    {
         update_user_meta($user_id, self::PROFILE_DATABASE_KEY, $profile);
     }
-    public static function get_phrase_for_user($user_id){
-        return self::PHRASE_TO_TYPE;
-    }
+
     public static function html_verify_form($user_login, $use_email_url, $nonce, $redirect_url)
     {
 
@@ -281,6 +286,17 @@ class CTU_FIT_2FA_KD_Keystroke
 
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/keystroke_verify.php';
     }
+
+    public static function get_verify_url()
+    {
+        return rest_url('ctu-fit-2fa-kd/v1/2fa-verify-keystroke-dynamics');
+    }
+
+    public static function get_phrase_for_user($user_id)
+    {
+        return self::PHRASE_TO_TYPE;
+    }
+
     public static function html_calibrate_form()
     {
         $user = wp_get_current_user();
@@ -313,6 +329,11 @@ class CTU_FIT_2FA_KD_Keystroke
         );
 
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/keystroke_calibrate.php';
+    }
+
+    public static function get_calibrate_url()
+    {
+        return rest_url('ctu-fit-2fa-kd/v1/2fa-calibrate-keystroke');
     }
 
 }
