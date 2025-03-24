@@ -1,7 +1,22 @@
 <?php
 
 
-class CTU_FIT_2FA_KD_Security{
+class CTU_FIT_2FA_KD_Security
+{
+
+    public static function generate_code($length)
+    {
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $charactersLength = strlen($characters);
+        $randomCode = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $randomCode .= $characters[random_int(0, $charactersLength - 1)];
+
+        }
+
+        return $randomCode;
+    }
 
     public static function generate_nonce($user_id)
     {

@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const input = document.getElementById("code-input");
     const resendBtn = document.getElementById("resend-button");
     input.focus();
+    resendCode();
 
 
     resendBtn.addEventListener("click", function () {
@@ -81,9 +82,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     input.addEventListener('input', () => {
-        const requiredLength = 6;
+        const requiredLength = parseInt(variables.code_length);
         if (input.value.length === requiredLength) {
-            form.submit();
             const code = input.value.trim().toUpperCase();
             submitCode(code);
         }

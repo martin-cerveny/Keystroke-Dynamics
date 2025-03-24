@@ -2,17 +2,24 @@
 
 class CTU_FIT_2FA_KD_Email
 {
+    const CODE_LENGTH = 6;
+    const DATABASE_CODE_KEY = 'ctu_fit_2fa_kd_email_code';
+
+    const CODE_TTL = 10 * MINUTE_IN_SECONDS;
+
     public static function add_hooks()
     {
         add_action('rest_api_init', array(__CLASS__, 'register_verify_route'));
         add_action('rest_api_init', array(__CLASS__, 'register_resend_email_route'));
     }
 
-    public static function get_verify_url(){
+    public static function get_verify_url()
+    {
         return rest_url('ctu-fit-2fa-kd/v1/2fa-verify-email');
     }
 
-    public static function get_resend_url(){
+    public static function get_resend_url()
+    {
         return rest_url('ctu-fit-2fa-kd/v1/2fa-resend-email');
     }
 
@@ -22,6 +29,7 @@ class CTU_FIT_2FA_KD_Email
         $verify_url = self::get_verify_url();
         $resend_url = self::get_resend_url();
 
+        $user = $user = get_user_by('login', $user_login);
 
         wp_enqueue_style('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
@@ -29,6 +37,7 @@ class CTU_FIT_2FA_KD_Email
         wp_localize_script('ctu_fit_2fa_email_form', 'variables', array(
             'user_login' => $user_login,
             'nonce' => $nonce,
+            'code_length' => 6,
             'verify_url' => esc_url($verify_url),
             'resend_url' => esc_url($resend_url),
             'redirect_url' => esc_url(home_url())
@@ -42,7 +51,7 @@ class CTU_FIT_2FA_KD_Email
     {
         register_rest_route('ctu-fit-2fa-kd/v1', '/2fa-verify-email', array(
             'methods' => 'POST',
-            'callback' => array(__CLASS__, 'verify_code'),
+            'callback' => array(__CLASS__, 'verify_code_request'),
             'permission_callback' => '__return_true',
             'args' => array(
                 'user_login' => array(
@@ -68,36 +77,37 @@ class CTU_FIT_2FA_KD_Email
         ));
     }
 
-    public static function verify_code(WP_REST_Request $request)
+    public static function verify_code_request(WP_REST_Request $request)
     {
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         $code = $request->get_param('code');
 
         // check nonce
-        // check code
 
-        // if ok
-        return rest_ensure_response(array(
-            'success' => true,
-            'message' => 'Oou'
-        ));
+        $user = get_user_by('login', $user_login);
+        if(self::verify_code($user, $code)){
+            return rest_ensure_response(array(
+                'success' => true,
+                'message' => ''
+            ));
+        } else {
+            $message = !self::code_is_active($user) ? 'Code expired.' : 'Invalid code.';
 
-        // else
-        // generate new nonce
-        return rest_ensure_response(array(
-            'success' => false,
-            'nonce' => $nonce,
-            'message' => 'Invalid code.'
-        ));
+            return rest_ensure_response(array(
+                'success' => false,
+                'nonce' => $nonce,
+                'message' => $message
+            ));
 
+        }
     }
 
     public static function register_resend_email_route()
     {
         register_rest_route('ctu-fit-2fa-kd/v1', '/2fa-resend-email', array(
             'methods' => 'POST',
-            'callback' => array(__CLASS__, 'resend_email'),
+            'callback' => array(__CLASS__, 'resend_email_request'),
             'permission_callback' => '__return_true',
             'args' => array(
                 'user_login' => array(
@@ -118,13 +128,15 @@ class CTU_FIT_2FA_KD_Email
         ));
     }
 
-    public static function resend_email(WP_REST_Request $request){
+    public static function resend_email_request(WP_REST_Request $request)
+    {
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         // check nonce
 
-        // resend email
-        sleep(5);
+        $user = get_user_by('login', $user_login);
+
+        self::generate_code_and_send_email($user);
         // generate new nonce
 
         return rest_ensure_response(array(
@@ -133,5 +145,86 @@ class CTU_FIT_2FA_KD_Email
             'message' => 'Email sent.'
         ));
     }
+
+    public static function generate_code($user)
+    {
+        $code = CTU_FIT_2FA_KD_Security::generate_code(self::CODE_LENGTH);
+
+        $data = array(
+            'code'      => wp_hash($code),
+            'timestamp' => time(),
+        );
+
+        self::store_code_data($user, $data);
+
+        return $code;
+    }
+
+    public static function store_code_data($user, $data)
+    {
+        update_user_meta($user->ID, self::DATABASE_CODE_KEY, $data);
+    }
+
+    public static function get_code_data($user)
+    {
+        return get_user_meta($user->ID, self::DATABASE_CODE_KEY, true);
+    }
+    public static function delete_code_data($user)
+    {
+        delete_user_meta($user->ID, self::DATABASE_CODE_KEY);
+    }
+
+    public static function code_is_active($user)
+    {
+
+        $code_data = self::get_code_data($user);
+
+        if(!$code_data){
+            return false;
+        }
+        $created = intval($code_data['timestamp']);
+        $valid_until = $created + self::CODE_TTL;
+        $now = time();
+
+        return $valid_until >= $now;
+    }
+    public static function verify_code($user, $code)
+    {
+        $code_data = self::get_code_data($user);
+        if(!$code_data){
+            return false;
+        }
+
+        if(wp_hash($code) !== $code_data['code']){
+            return false;
+        }
+
+        if(!self::code_is_active($user)){
+            return false;
+        }
+
+        self::delete_code_data($user);
+        return true;
+    }
+
+    public static function generate_code_and_send_email($user)
+    {
+        $code = self::generate_code($user);
+
+        $to = $user->user_email;
+        $subject = 'Verification Code';
+        $message = "Your verification code is: $code";
+
+        $headers = array('Content-Type: text/plain; charset=UTF-8');
+
+        if (wp_mail($to, $subject, $message, $headers)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+
+
 
 }

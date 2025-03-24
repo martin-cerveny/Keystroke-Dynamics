@@ -89,7 +89,7 @@ class CTU_FIT_2FA_KD_Core
     public static function wp_login($user_login, $user)
     {
         $nonce = 'todo';
-        $use_email_url = self::use_email_method_url($nonce);
+        $use_email_url = self::use_email_method_url($user_login, $nonce);
         $redirect_url = home_url();
 
         global $interim_login;
@@ -100,19 +100,22 @@ class CTU_FIT_2FA_KD_Core
         exit;
     }
 
-    public static function use_keystroke_dynamics_method_url($nonce)
+    public static function use_keystroke_dynamics_method_url($user_login, $nonce)
     {
         return add_query_arg([
             'action' => 'use_2fa_method',
+            'user_login' => $user_login,
             'method' => self::KEYSTROKE_DYNAMICS_METHOD,
             self::NONCE => $nonce,
+
         ], wp_login_url());
     }
 
-    public static function use_email_method_url($nonce)
+    public static function use_email_method_url($user_login, $nonce)
     {
         return add_query_arg([
             'action' => 'use_2fa_method',
+            'user_login' => $user_login,
             'method' => self::EMAIL_METHOD,
             self::NONCE => $nonce,
         ], wp_login_url());
@@ -131,10 +134,10 @@ class CTU_FIT_2FA_KD_Core
 
         switch ($method) {
             case self::EMAIL_METHOD:
-                CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($nonce), $nonce);
+                CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($user_login, $nonce), $nonce);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
-                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, self::use_email_method_url($nonce), $nonce, $redirect_url);
+                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, self::use_email_method_url($user_login, $nonce), $nonce, $redirect_url);
                 break;
             default:
                 wp_die('Unsupported 2FA method.');
