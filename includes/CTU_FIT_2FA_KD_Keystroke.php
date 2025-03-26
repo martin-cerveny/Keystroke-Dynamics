@@ -170,19 +170,15 @@ class CTU_FIT_2FA_KD_Keystroke
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         $keys = $request->get_param('keys');
+        $user = get_user_by('login', $user_login);
 
-
-        if (!CTU_FIT_2FA_KD_Security::verify_nonce($nonce, $user_login)) {
+        if (!CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce)) {
+            CTU_FIT_2FA_KD_Security::delete_nonce($user);
             return rest_ensure_response(array(
                 'success' => false,
                 'message' => "Something went wrong. Please repeat the login process.",
             ));
         }
-
-
-        CTU_FIT_2FA_KD_Security::clear_nonce($nonce, $user_login);
-        $new_nonce = CTU_FIT_2FA_KD_Security::generate_nonce($user_login);
-
 
         $prepared_keys = self::prepare_keys_for_matching($keys);
         $prepared_profile = self::get_prepared_profile();
@@ -191,7 +187,7 @@ class CTU_FIT_2FA_KD_Keystroke
 
         if ($match) {
 
-            CTU_FIT_2FA_KD_Security::log_user_in($user_login);
+            CTU_FIT_2FA_KD_Security::log_user_in($user);
 
             return rest_ensure_response(array(
                 'success' => true,
@@ -199,6 +195,7 @@ class CTU_FIT_2FA_KD_Keystroke
             ));
 
         } else {
+            $new_nonce = CTU_FIT_2FA_KD_Security::create_nonce($user);
             return rest_ensure_response(array(
                 'success' => false,
                 'nonce' => $new_nonce,
@@ -240,10 +237,10 @@ class CTU_FIT_2FA_KD_Keystroke
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         $profile = $request->get_param('profile');
-
+        $user = get_user_by('login', $user_login);
 
         $user_id = username_exists($user_login);
-        if (!$user_id || !CTU_FIT_2FA_KD_Security::verify_nonce($nonce, $user_id)) {
+        if (!$user_id || !CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce)) {
             return rest_ensure_response(array(
                 'success' => false,
                 'message' => "Something went wrong. Please repeat the login process.",

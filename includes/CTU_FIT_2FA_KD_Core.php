@@ -14,8 +14,9 @@ class CTU_FIT_2FA_KD_Core
     {
 
         add_action('wp_login', array(__CLASS__, 'wp_login'), 10, 2);
-        add_action('login_form_use_2fa_method', array(__CLASS__, 'login_form_use_2fa_method'));
+        add_action('login_form_change_2fa_method', array(__CLASS__, 'login_form_change_2fa_method'));
         add_action('admin_menu', array(__CLASS__, 'add_admin_menu'));
+
 
     }
 
@@ -65,15 +66,15 @@ class CTU_FIT_2FA_KD_Core
 
     public static function settings_page()
     {
+        $user = wp_get_current_user();
 
-        $current_user_id = get_current_user_id();
         if (isset($_POST['submit'])) {
             check_admin_referer('ctu_fit_2fa_kd_settings_save', 'CTU_FIT_2FA_KD_Security');
 
             $option_value = isset($_POST['enable']) ? 1 : 0;
 
 
-            update_user_meta($current_user_id, self::ENABLED_2FA, $option_value);
+            update_user_meta($user->ID, self::ENABLED_2FA, $option_value);
 
             add_settings_error(
                 'ctu_fit_2fa_kd_messages',
@@ -82,55 +83,55 @@ class CTU_FIT_2FA_KD_Core
                 'updated'
             );
         }
-        $user_option = get_user_meta($current_user_id, self::ENABLED_2FA, true);
+        $user_option = self::is_user_using_two_factor($user);
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/settings.php';
     }
 
+    public static function is_user_using_two_factor($user)
+    {
+        return get_user_meta($user->ID, self::ENABLED_2FA, true);
+    }
     public static function wp_login($user_login, $user)
     {
-        $nonce = 'todo';
+        file_put_contents('./soubor.txt', "ahoj");
+        if(!self::is_user_using_two_factor($user)){
+            return;
+        }
+
+        CTU_FIT_2FA_KD_Security::destroy_current_session_for_user( $user );
+
+        wp_clear_auth_cookie();
+
+
+        $nonce = CTU_FIT_2FA_KD_Security::create_nonce($user);
+        if ( ! $nonce ) {
+            wp_die( esc_html__( 'Failed to create a login nonce.', 'two-factor' ) );
+        }
+
         $use_email_url = self::use_email_method_url($user_login, $nonce);
-        $redirect_url = home_url();
+        $redirect_url = isset( $_REQUEST['redirect_to'] ) ? $_REQUEST['redirect_to'] : admin_url();
 
-        global $interim_login;
-
-        $interim_login = 'success';
 
         CTU_FIT_2FA_KD_Keystroke::html_verify_form($user->user_login, $use_email_url, $nonce, $redirect_url);
         exit;
     }
-
-    public static function use_keystroke_dynamics_method_url($user_login, $nonce)
+    public static function login_form_change_2fa_method()
     {
-        return add_query_arg([
-            'action' => 'use_2fa_method',
-            'user_login' => $user_login,
-            'method' => self::KEYSTROKE_DYNAMICS_METHOD,
-            self::NONCE => $nonce,
 
-        ], wp_login_url());
-    }
-
-    public static function use_email_method_url($user_login, $nonce)
-    {
-        return add_query_arg([
-            'action' => 'use_2fa_method',
-            'user_login' => $user_login,
-            'method' => self::EMAIL_METHOD,
-            self::NONCE => $nonce,
-        ], wp_login_url());
-    }
-
-    public static function login_form_use_2fa_method()
-    {
-        // verify nonce
-        // generate new nonce
-        $method = !empty($_REQUEST['method']) ? $_REQUEST['method'] : '';
         $user_login = !empty($_REQUEST['user_login']) ? sanitize_text_field($_REQUEST['user_login']) : '';
         $nonce = !empty($_REQUEST['nonce']) ? sanitize_text_field($_REQUEST['nonce']) : '';
+        $user = get_user_by('login', $user_login);
+
+        $verified = CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce);
+        if(!$verified){
+            wp_safe_redirect( home_url() );
+            return;
+        }
+
+        $nonce = CTU_FIT_2FA_KD_Security::create_nonce($user);
+
         $method = !empty($_REQUEST['method']) ? sanitize_text_field($_REQUEST['method']) : '';
         $redirect_url = !empty($_REQUEST['redirect_to']) ? sanitize_text_field($_REQUEST['redirect_to']) : home_url();
-
 
         switch ($method) {
             case self::EMAIL_METHOD:
@@ -144,4 +145,27 @@ class CTU_FIT_2FA_KD_Core
         }
         exit;
     }
+
+    public static function use_keystroke_dynamics_method_url($user_login, $nonce)
+    {
+        return add_query_arg([
+            'action' => 'change_2fa_method',
+            'user_login' => $user_login,
+            'method' => self::KEYSTROKE_DYNAMICS_METHOD,
+            self::NONCE => $nonce,
+
+        ], wp_login_url());
+    }
+
+    public static function use_email_method_url($user_login, $nonce)
+    {
+        return add_query_arg([
+            'action' => 'change_2fa_method',
+            'user_login' => $user_login,
+            'method' => self::EMAIL_METHOD,
+            self::NONCE => $nonce,
+        ], wp_login_url());
+    }
+
+
 }

@@ -204,6 +204,7 @@ class CTU_FIT_2FA_KD_Email
         }
 
         self::delete_code_data($user);
+        CTU_FIT_2FA_KD_Security::log_user_in($user);
         return true;
     }
 

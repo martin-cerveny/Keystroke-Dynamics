@@ -20,6 +20,7 @@ require_once CTU_FIT_2FA_PLUGIN_DIR . 'includes/CTU_FIT_2FA_KD_Email.php';
 
 require_once CTU_FIT_2FA_PLUGIN_DIR . 'includes/CTU_FIT_2FA_KD_Core.php';
 
+CTU_FIT_2FA_KD_Security::add_hooks();
 CTU_FIT_2FA_KD_Core::add_hooks();
 CTU_FIT_2FA_KD_Keystroke::add_hooks();
 CTU_FIT_2FA_KD_Email::add_hooks();
