@@ -6,21 +6,17 @@
  * @var string $resend_url
  * @var string $verify_url
  * @var string $use_email_url
+ * @var string $title
+ * @var bool $interim_login
+ * @var bool $interim_login_success
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
+require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
 ?>
-<!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-    <meta http-equiv="Content-Type" content="<?php bloginfo('html_type'); ?>; charset=<?php bloginfo('charset'); ?>"/>
-    <title>My Title</title>
-    <?php do_action('login_head'); ?>
-</head>
 
-<body>
 <div id="keystroke-form" class="form-box">
     <div class="icon">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
@@ -45,6 +41,5 @@ if (!defined('ABSPATH')) {
     </form>
 </div>
 
-<?php wp_footer() ?>
-</body>
-</html>
+<?php
+require CTU_FIT_2FA_PLUGIN_DIR . 'templates/footer.php';

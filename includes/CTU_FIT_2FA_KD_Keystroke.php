@@ -261,12 +261,14 @@ class CTU_FIT_2FA_KD_Keystroke
         update_user_meta($user_id, self::PROFILE_DATABASE_KEY, $profile);
     }
 
-    public static function html_verify_form($user_login, $use_email_url, $nonce, $redirect_url)
+    public static function html_verify_form($user_login, $use_email_url, $nonce, $redirect_url, $interim_login)
     {
 
         $verify_url = self::get_verify_url();
         $user_id = username_exists($user_login);
         $phrase = self::get_phrase_for_user($user_id);
+        $title = '2FA via Keystroke Dynamics';
+        $interim_login_success = false;
 
         wp_enqueue_style('ctu_fit_2fa_keystroke_dynamics_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);

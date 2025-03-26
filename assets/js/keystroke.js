@@ -96,6 +96,7 @@ function editDistance(source, target) {
         holdTime: null
     }));
 
+    // console.log(source);
 
 
     let index = {s: 0, t: 0};
@@ -108,7 +109,6 @@ function editDistance(source, target) {
             result[index.t].timeToNextPress = source[index.s].timeToNextPress;
             result[index.t].holdTime = source[index.s].holdTime;
         } else if (index.t > 0) {
-            console.log("here for", index.s, index.t);
             result[index.t - 1].timeToNextPress = null;
             result[index.t].holdTime = null;
             result[index.t].timeToNextPress = null;

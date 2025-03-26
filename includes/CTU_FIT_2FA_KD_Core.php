@@ -15,6 +15,7 @@ class CTU_FIT_2FA_KD_Core
 
         add_action('wp_login', array(__CLASS__, 'wp_login'), 10, 2);
         add_action('login_form_change_2fa_method', array(__CLASS__, 'login_form_change_2fa_method'));
+        add_action('login_form_interim_success_page', array(__CLASS__, 'login_form_interim_success_page'));
         add_action('admin_menu', array(__CLASS__, 'add_admin_menu'));
 
 
@@ -108,11 +109,17 @@ class CTU_FIT_2FA_KD_Core
             wp_die( esc_html__( 'Failed to create a login nonce.', 'two-factor' ) );
         }
 
-        $use_email_url = self::use_email_method_url($user_login, $nonce);
+
+
         $redirect_url = isset( $_REQUEST['redirect_to'] ) ? $_REQUEST['redirect_to'] : admin_url();
 
+        $interim_login = isset( $_REQUEST['interim-login'] );
+        if($interim_login){
+            $redirect_url = self::interim_success_url();
+        }
+        $use_email_url = self::use_email_method_url($user_login, $nonce, $interim_login);
 
-        CTU_FIT_2FA_KD_Keystroke::html_verify_form($user->user_login, $use_email_url, $nonce, $redirect_url);
+        CTU_FIT_2FA_KD_Keystroke::html_verify_form($user->user_login, $use_email_url, $nonce, $redirect_url, $interim_login);
         exit;
     }
     public static function login_form_change_2fa_method()
@@ -132,13 +139,18 @@ class CTU_FIT_2FA_KD_Core
 
         $method = !empty($_REQUEST['method']) ? sanitize_text_field($_REQUEST['method']) : '';
         $redirect_url = !empty($_REQUEST['redirect_to']) ? sanitize_text_field($_REQUEST['redirect_to']) : home_url();
+        $interim_login = isset( $_REQUEST['interim-login'] );
+        if($interim_login){
+            $redirect_url = self::interim_success_url();
+        }
+
 
         switch ($method) {
             case self::EMAIL_METHOD:
-                CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($user_login, $nonce), $nonce);
+                CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($user_login, $nonce, $interim_login), $nonce, $interim_login);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
-                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, self::use_email_method_url($user_login, $nonce), $nonce, $redirect_url);
+                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, self::use_email_method_url($user_login, $nonce, $interim_login), $nonce, $redirect_url, $interim_login);
                 break;
             default:
                 wp_die('Unsupported 2FA method.');
@@ -146,26 +158,53 @@ class CTU_FIT_2FA_KD_Core
         exit;
     }
 
-    public static function use_keystroke_dynamics_method_url($user_login, $nonce)
+    public static function use_keystroke_dynamics_method_url( $user_login, $nonce, $interim_login ) {
+        $args = [
+            'action'     => 'change_2fa_method',
+            'user_login' => $user_login,
+            'method'     => self::KEYSTROKE_DYNAMICS_METHOD,
+            self::NONCE  => $nonce,
+        ];
+
+        if ( $interim_login ) {
+            $args['interim-login'] = 1;
+        }
+
+        return add_query_arg( $args, wp_login_url() );
+    }
+
+
+    public static function use_email_method_url($user_login, $nonce, $interim_login)
+    {
+        $args = [
+            'action'     => 'change_2fa_method',
+            'user_login' => $user_login,
+            'method'     => self::EMAIL_METHOD,
+            self::NONCE  => $nonce,
+        ];
+
+        if ( $interim_login ) {
+            $args['interim-login'] = 1;
+        }
+
+        return add_query_arg( $args, wp_login_url() );
+    }
+
+    public static function interim_success_url()
     {
         return add_query_arg([
-            'action' => 'change_2fa_method',
-            'user_login' => $user_login,
-            'method' => self::KEYSTROKE_DYNAMICS_METHOD,
-            self::NONCE => $nonce,
-
+            'action' => 'interim_success_page',
         ], wp_login_url());
     }
 
-    public static function use_email_method_url($user_login, $nonce)
-    {
-        return add_query_arg([
-            'action' => 'change_2fa_method',
-            'user_login' => $user_login,
-            'method' => self::EMAIL_METHOD,
-            self::NONCE => $nonce,
-        ], wp_login_url());
+    public static function login_form_interim_success_page(){
+        $interim_login = true;
+        $interim_login_success = true;
+        $title = 'Successful 2FA Login';
+        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/interim_success.php';
+        exit;
     }
+
 
 
 }

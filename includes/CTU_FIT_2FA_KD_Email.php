@@ -23,13 +23,14 @@ class CTU_FIT_2FA_KD_Email
         return rest_url('ctu-fit-2fa-kd/v1/2fa-resend-email');
     }
 
-    public static function html_form($user_login, $use_keystroke_dynamics_url, $nonce)
+    public static function html_form($user_login, $use_keystroke_dynamics_url, $nonce, $interim_login)
     {
 
+        $title = '2FA via Email';
         $verify_url = self::get_verify_url();
         $resend_url = self::get_resend_url();
-
         $user = $user = get_user_by('login', $user_login);
+        $interim_login_success = false;
 
         wp_enqueue_style('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);

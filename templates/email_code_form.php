@@ -3,21 +3,17 @@
  * Template for Two-Factor Authentication via Email Code
  *
  * @var string $use_keystroke_dynamics_url
+ * @var string $title
+ * @var bool $interim_login
+ * @var bool $interim_login_success
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
+require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
 ?>
-<!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-    <meta http-equiv="Content-Type" content="<?php bloginfo('html_type'); ?>; charset=<?php bloginfo('charset'); ?>"/>
-    <title>My Title</title>
-    <?php do_action('login_head'); ?>
-</head>
 
-<body>
 <div id="form-box" class="form-box">
     <div di="icon" class="icon">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -39,8 +35,5 @@ if (!defined('ABSPATH')) {
     </form>
 </div>
 
-<?php wp_footer() ?>
-
-</body>
-
-</html>
+<?php
+require CTU_FIT_2FA_PLUGIN_DIR . 'templates/footer.php';

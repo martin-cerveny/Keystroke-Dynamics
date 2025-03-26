@@ -4,7 +4,7 @@
     padding: 0;
 }
 
-body {
+body.ctu-fit-2fa-kd-login {
     background: #f0f0f1;
     color: #3c434a;
     font-size: 14px;
