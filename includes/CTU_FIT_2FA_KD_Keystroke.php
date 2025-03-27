@@ -7,6 +7,30 @@ class CTU_FIT_2FA_KD_Keystroke
     const MAX_TYPO_RATIO = 0.1;
     const PROFILE_CALIBRATION_SAMPLE_COUNT = 3;
 
+
+    public static function uninstall()
+    {
+        $user_meta_keys = array(
+            self::PROFILE_DATABASE_KEY
+        );
+        foreach ($user_meta_keys as $meta_key) {
+            delete_metadata('user', null, $meta_key, null, true);
+        }
+    }
+
+    public static function get_profile($user){
+        $profile =  get_user_meta($user->ID, self::PROFILE_DATABASE_KEY, true);
+        if(empty($profile)){
+            return false;
+        }
+        return $profile;
+    }
+
+    public static function is_keystroke_profile_available($user){
+        $profile = self::get_profile($user);
+        return !empty($profile);
+    }
+
     public static function add_hooks()
     {
         add_action('rest_api_init', array(__CLASS__, 'register_verify_route'));
@@ -123,13 +147,6 @@ class CTU_FIT_2FA_KD_Keystroke
                 return is_user_logged_in();
             },
             'args' => array(
-                'nonce' => array(
-                    'required' => true,
-                    'validate_callback' => function ($param, $request, $key) {
-                        return is_string($param);
-                    },
-                    'sanitize_callback' => 'sanitize_text_field',
-                ),
                 'profile' => array(
                     'required' => true,
                     'validate_callback' => function ($param, $request, $key) {
@@ -234,21 +251,13 @@ class CTU_FIT_2FA_KD_Keystroke
             return new WP_Error('rest_forbidden', 'You must be logged in to access this endpoint.', array('status' => 403));
         }
 
-        $user_login = $request->get_param('user_login');
-        $nonce = $request->get_param('nonce');
+
         $profile = $request->get_param('profile');
-        $user = get_user_by('login', $user_login);
+        $user = wp_get_current_user();
 
-        $user_id = username_exists($user_login);
-        if (!$user_id || !CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce)) {
-            return rest_ensure_response(array(
-                'success' => false,
-                'message' => "Something went wrong. Please repeat the login process.",
-            ));
-        }
-        CTU_FIT_2FA_KD_Security::clear_nonce($nonce, $user_id);
 
-        self::store_profile($user_id, $profile);
+
+        self::store_profile($user->ID, $profile);
 
         return rest_ensure_response(array(
             'success' => true,
@@ -307,7 +316,6 @@ class CTU_FIT_2FA_KD_Keystroke
     {
         $user = wp_get_current_user();
         $nonce = wp_create_nonce('wp_rest');
-        $user_login = $user->user_login;
         $calibrate_url = self::get_calibrate_url();
         $phrase = self::get_phrase_for_user($user->ID);
 
@@ -321,7 +329,6 @@ class CTU_FIT_2FA_KD_Keystroke
             'ctu_fit_2fa_kd_send_calibrate',
             'variablesSendCalibrate',
             array(
-                'user_login' => $user_login,
                 'nonce' => $nonce,
                 'calibrate_url' => $calibrate_url,
                 'phrase' => $phrase,

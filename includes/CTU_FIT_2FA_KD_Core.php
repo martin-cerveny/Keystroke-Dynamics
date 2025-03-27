@@ -3,7 +3,7 @@
 class CTU_FIT_2FA_KD_Core
 {
     const ENABLED_2FA = 'CTU_FIT_2FA_KD_ENABLED_2FA';
-    const PROFILE_CALIBRATED = 'CTU_FIT_2FA_KD_PROFILE_CALIBRATED';
+
     const NONCE = 'nonce';
 
     const EMAIL_METHOD = 'email';
@@ -23,9 +23,12 @@ class CTU_FIT_2FA_KD_Core
 
     public static function uninstall()
     {
+        CTU_FIT_2FA_KD_Email::uninstall();
+        CTU_FIT_2FA_KD_Keystroke::uninstall();
+        CTU_FIT_2FA_KD_Security::uninstall();
+
         $user_meta_keys = array(
-            self::ENABLED_2FA,
-            self::PROFILE_CALIBRATED
+            self::ENABLED_2FA
         );
         foreach ($user_meta_keys as $meta_key) {
             delete_metadata('user', null, $meta_key, null, true);
@@ -79,10 +82,19 @@ class CTU_FIT_2FA_KD_Core
 
             add_settings_error(
                 'ctu_fit_2fa_kd_messages',
-                'ctu_fit_2fa_kd_message',
+                'ctu_fit_2fa_kd_updated',
                 'Settings saved.',
                 'updated'
             );
+
+            if(!CTU_FIT_2FA_KD_Keystroke::is_keystroke_profile_available($user)){
+                add_settings_error(
+                    'ctu_fit_2fa_kd_messages',
+                    'ctu_fit_2fa_kd_message_warning',
+                    'Warning: Your typing profile is not calibrated.', // todo add link
+                    'warning'
+                );
+            }
         }
         $user_option = self::is_user_using_two_factor($user);
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/settings.php';
@@ -117,9 +129,12 @@ class CTU_FIT_2FA_KD_Core
         if($interim_login){
             $redirect_url = self::interim_success_url();
         }
-        $use_email_url = self::use_email_method_url($user_login, $nonce, $interim_login);
+        if(CTU_FIT_2FA_KD_Keystroke::is_keystroke_profile_available($user)){
+           self::output_2fa_form(self::KEYSTROKE_DYNAMICS_METHOD, $user->user_login, $nonce, $redirect_url, $interim_login);
+        } else {
+            self::output_2fa_form(self::EMAIL_METHOD, $user->user_login, $nonce, $redirect_url, $interim_login);
+        }
 
-        CTU_FIT_2FA_KD_Keystroke::html_verify_form($user->user_login, $use_email_url, $nonce, $redirect_url, $interim_login);
         exit;
     }
     public static function login_form_change_2fa_method()
@@ -144,18 +159,35 @@ class CTU_FIT_2FA_KD_Core
             $redirect_url = self::interim_success_url();
         }
 
+        self::output_2fa_form($method, $user_login, $nonce, $redirect_url, $interim_login);
+        exit;
+    }
+
+    public static function output_2fa_form($method, $user_login, $nonce, $redirect_url, $interim_login){
+        $user = get_user_by('login', $user_login);
+        $keystroke_profile_available = CTU_FIT_2FA_KD_Keystroke::is_keystroke_profile_available($user);
+
+        $use_keystroke_dynamics_method_url = $keystroke_profile_available
+            ? self::use_keystroke_dynamics_method_url($user_login, $nonce, $interim_login)
+            : null;
+
+
+        $use_email_method_url = self::use_email_method_url($user_login, $nonce, $interim_login);
 
         switch ($method) {
             case self::EMAIL_METHOD:
-                CTU_FIT_2FA_KD_Email::html_form($user_login, self::use_keystroke_dynamics_method_url($user_login, $nonce, $interim_login), $nonce, $interim_login);
+                CTU_FIT_2FA_KD_Email::html_form($user_login, $use_keystroke_dynamics_method_url, $nonce, $interim_login);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
-                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, self::use_email_method_url($user_login, $nonce, $interim_login), $nonce, $redirect_url, $interim_login);
+                if(!$keystroke_profile_available){
+                    wp_die('Your keystroke dynamics profile is not calibrated.');
+                }
+                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, $use_email_method_url, $nonce, $redirect_url, $interim_login);
                 break;
             default:
                 wp_die('Unsupported 2FA method.');
         }
-        exit;
+
     }
 
     public static function use_keystroke_dynamics_method_url( $user_login, $nonce, $interim_login ) {

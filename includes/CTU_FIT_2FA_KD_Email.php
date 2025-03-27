@@ -5,6 +5,16 @@ class CTU_FIT_2FA_KD_Email
     const CODE_LENGTH = 6;
     const DATABASE_CODE_KEY = 'ctu_fit_2fa_kd_email_code';
 
+    public static function uninstall()
+    {
+        $user_meta_keys = array(
+            self::DATABASE_CODE_KEY
+        );
+        foreach ($user_meta_keys as $meta_key) {
+            delete_metadata('user', null, $meta_key, null, true);
+        }
+    }
+
     const CODE_TTL = 10 * MINUTE_IN_SECONDS;
 
     public static function add_hooks()

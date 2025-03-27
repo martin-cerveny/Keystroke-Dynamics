@@ -1,7 +1,5 @@
 function send_keystroke_data(profile){
     const data = {
-        user_login: variablesSendCalibrate.user_login,
-        nonce: variablesSendCalibrate.nonce,
         profile: profile
     };
 
@@ -84,9 +82,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
+        const submitTime = performance.now();
 
         const target = variablesSendCalibrate.phrase;
-        const keys = keyEventsToVectors(keyEvents);
+        const keys = keyEventsToVectors(keyEvents, submitTime);
         const [typo, result] = editDistance(keys, target);
         const maxTypoRatio = parseFloat(variablesSendCalibrate.typoRatioTolerance);
         const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target));

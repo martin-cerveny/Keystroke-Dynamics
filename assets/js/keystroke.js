@@ -137,7 +137,7 @@ function noTypoScore(phrase){
     return length * 2 - 1;
 }
 
-function keyEventsToVectors(keyEvents) {
+function keyEventsToVectors(keyEvents, submitTime) {
     let previousPressTime = null;
     let passed = {};
     const keys = [];
@@ -149,7 +149,7 @@ function keyEventsToVectors(keyEvents) {
             keys.push({
                 key: event.key,
                 timeToNextPress: null,
-                holdTime: null
+                holdTime: submitTime // If no keyup event occurs, the hold time is assumed to last until the end.
             });
             const longHold = passed[event.code];
             if(longHold){
@@ -170,5 +170,8 @@ function keyEventsToVectors(keyEvents) {
             }
         }
     }
+
+
+
     return keys;
 }

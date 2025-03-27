@@ -6,11 +6,23 @@ class CTU_FIT_2FA_KD_Security
     const USER_META_NONCE_KEY = 'ctu_fit_2fa_kd_nonce';
     const LOGIN_NONCE_TTL = 10 * MINUTE_IN_SECONDS;
 
+    public static function uninstall()
+    {
+        $user_meta_keys = array(
+            self::USER_META_NONCE_KEY
+        );
+        foreach ($user_meta_keys as $meta_key) {
+            delete_metadata('user', null, $meta_key, null, true);
+        }
+    }
+
     public static function add_hooks(){
         add_action( 'set_auth_cookie', array( __CLASS__, 'collect_auth_cookie_tokens' ) );
         add_action( 'set_logged_in_cookie', array( __CLASS__, 'collect_auth_cookie_tokens' ) );
         // Run as late as possible to prevent other plugins from unintentionally bypassing.
         add_filter( 'authenticate', array( __CLASS__, 'filter_authenticate_block_cookies' ), PHP_INT_MAX );
+        // Run only after the core wp_authenticate_username_password() check.
+        add_filter( 'authenticate', array( __CLASS__, 'filter_authenticate' ), 50 );
     }
 
     public static function collect_auth_cookie_tokens( $cookie ) {
@@ -137,4 +149,33 @@ class CTU_FIT_2FA_KD_Security
             $session_manager->destroy( $auth_token );
         }
     }
+
+    public static function filter_authenticate( $user ) {
+        if ( $user instanceof WP_User && self::is_api_request() && CTU_FIT_2FA_KD_Core::is_user_using_two_factor( $user ) && ! self::is_user_api_login_enabled( $user->ID ) ) {
+            return new WP_Error(
+                'invalid_application_credentials',
+                __( 'Error: API login for user disabled.', 'two-factor' )
+            );
+        }
+
+        return $user;
+    }
+
+
+    public static function is_user_api_login_enabled( $user_id ) {
+        return (bool) apply_filters( 'ctu_fit_2fa_kd_user_api_login_enable', false, $user_id );
+    }
+
+    public static function is_api_request() {
+        if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+            return true;
+        }
+
+        if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+            return true;
+        }
+
+        return false;
+    }
+
 }

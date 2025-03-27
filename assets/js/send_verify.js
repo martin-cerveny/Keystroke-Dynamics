@@ -69,9 +69,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
+        const submitTime = performance.now();
 
         const target = variablesSendVerify.phrase;
-        const keys = keyEventsToVectors(keyEvents);
+        const keys = keyEventsToVectors(keyEvents, submitTime);
         const [typo, result] = editDistance(keys, target);
         const maxTypoRatio = parseFloat(variablesSendVerify.typoRatioTolerance);
         const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target));

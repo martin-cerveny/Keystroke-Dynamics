@@ -27,11 +27,13 @@ require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
         <div id="buttons" class="buttons">
             <button id="resend-button" class="primary-button" type="button" >Resend Code</button>
         </div>
+        <?php if ( $use_keystroke_dynamics_url ) : ?>
         <div class="link">
             <a href="<?php echo esc_url($use_keystroke_dynamics_url); ?>">
                 Use keystroke dynamics instead
             </a>
         </div>
+        <?php endif;?>
     </form>
 </div>
 

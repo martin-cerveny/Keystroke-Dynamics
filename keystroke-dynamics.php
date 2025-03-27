@@ -25,5 +25,6 @@ CTU_FIT_2FA_KD_Core::add_hooks();
 CTU_FIT_2FA_KD_Keystroke::add_hooks();
 CTU_FIT_2FA_KD_Email::add_hooks();
 
-register_uninstall_hook( __FILE__, array( CTU_FIT_2FA_KD_Core::class, 'uninstall' ) );
+register_uninstall_hook( __FILE__, array( CTU_FIT_2FA_KD_Core::class, 'uninstall' ));
+
 
