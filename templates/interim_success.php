@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 ?>
     <div id="form-box" class="form-box">
         <p>
-            Two factor verification was successful.
+            <?php esc_html_e( 'Two factor verification was successful.', 'ctu-fit-2fa' ); ?>
         </p>
     </div>
 <?php

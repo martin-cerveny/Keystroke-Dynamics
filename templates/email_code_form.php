@@ -22,15 +22,19 @@ require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
     </div>
     <div id="message" class="keystroke-message"></div>
     <form id="form" class="form">
-        <label id="input-label" class="input-label" for="code">Email code</label>
+        <label id="input-label" class="input-label" for="code">
+            <?php esc_html_e('Email code', 'ctu-fit-2fa'); ?>
+        </label>
         <input id="code-input" class="code-input" type="text" maxlength="8" autocomplete="off">
         <div id="buttons" class="buttons">
-            <button id="resend-button" class="primary-button" type="button" >Resend Code</button>
+            <button id="resend-button" class="primary-button" type="button" >
+                <?php esc_html_e('Resend Code', 'ctu-fit-2fa'); ?>
+            </button>
         </div>
         <?php if ( $use_keystroke_dynamics_url ) : ?>
         <div class="link">
             <a href="<?php echo esc_url($use_keystroke_dynamics_url); ?>">
-                Use keystroke dynamics instead
+                <?php esc_html_e('Use keystroke dynamics instead', 'ctu-fit-2fa'); ?>
             </a>
         </div>
         <?php endif;?>

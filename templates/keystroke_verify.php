@@ -26,16 +26,22 @@ require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
     </div>
     <div id="message" class="keystroke-message"></div>
     <form id="form" class="form">
-        <label>Type the following text</label>
+        <label>
+            <?php esc_html_e('Type the following text', 'ctu-fit-2fa'); ?>
+        </label>
         <p id="phrase" class="phrase"><?php echo esc_html($phrase); ?></p>
-        <input id="keystroke-input" class="keystroke-input" type="text" placeholder="Type here" autocomplete="off">
+        <input id="keystroke-input" class="keystroke-input" type="text" placeholder="<?php esc_attr_e('Type here', 'ctu-fit-2fa'); ?>" autocomplete="off">
         <div id="buttons" class="buttons">
-            <button id="clear-button" class="secondary-button" type="button">Clear</button>
-            <button id="submit-button" class="primary-button" type="submit">Submit</button>
+            <button id="clear-button" class="secondary-button" type="button">
+                <?php esc_html_e('Clear', 'ctu-fit-2fa'); ?>
+            </button>
+            <button id="submit-button" class="primary-button" type="submit">
+                <?php esc_html_e('Submit', 'ctu-fit-2fa'); ?>
+            </button>
         </div>
         <div class="link">
             <a href="<?php echo esc_url($use_email_url); ?>">
-                Use email instead
+                <?php esc_html_e('Use email instead', 'ctu-fit-2fa'); ?>
             </a>
         </div>
     </form>

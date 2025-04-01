@@ -154,8 +154,9 @@ class CTU_FIT_2FA_KD_Security
         if ( $user instanceof WP_User && self::is_api_request() && CTU_FIT_2FA_KD_Core::is_user_using_two_factor( $user ) && ! self::is_user_api_login_enabled( $user->ID ) ) {
             return new WP_Error(
                 'invalid_application_credentials',
-                __( 'Error: API login for user disabled.', 'two-factor' )
+                __( 'Error: API login for user disabled.', 'ctu-fit-2fa' )
             );
+
         }
 
         return $user;

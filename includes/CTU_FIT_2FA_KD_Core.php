@@ -21,11 +21,16 @@ class CTU_FIT_2FA_KD_Core
 
     }
 
+    public static function activate(){
+        CTU_FIT_2FA_KD_Keystroke::activate();
+    }
+
     public static function uninstall()
     {
         CTU_FIT_2FA_KD_Email::uninstall();
         CTU_FIT_2FA_KD_Keystroke::uninstall();
         CTU_FIT_2FA_KD_Security::uninstall();
+
 
         $user_meta_keys = array(
             self::ENABLED_2FA
@@ -38,8 +43,8 @@ class CTU_FIT_2FA_KD_Core
     public static function add_admin_menu()
     {
         add_menu_page(
-            '2FA Keystroke Dynamics',           // page title
-            '2FA Keystroke Dynamics',           // menu text
+            __('2FA Keystroke Dynamics', 'ctu-fit-2fa'),    // page title
+            __('2FA Keystroke Dynamics', 'ctu-fit-2fa'),    // menu text
             'exist',                            // capability
             '2fa-keystroke-dynamics',                        // menu slug
             array(__CLASS__, 'settings_page'),  // page content callback
@@ -49,8 +54,8 @@ class CTU_FIT_2FA_KD_Core
 
         add_submenu_page(
             '2fa-keystroke-dynamics',                        // parent slug
-            'Settings',                         // page title
-            'Settings',                         // submenu text
+            __('Settings', 'ctu-fit-2fa'),                         // page title
+            __('Settings', 'ctu-fit-2fa'),                         // submenu text
             'exist',                            // capability
             '2fa-keystroke-dynamics-settings',               // submenu slug
             array(__CLASS__, 'settings_page')   // page content callback
@@ -58,11 +63,11 @@ class CTU_FIT_2FA_KD_Core
 
         add_submenu_page(
             '2fa-keystroke-dynamics',                        // parent slug
-            'Calibrate Profile',                // page title
-            'Calibrate Profile',                // submenu text
+            __('Calibrate Profile', 'ctu-fit-2fa'),                // page title
+            __('Calibrate Profile', 'ctu-fit-2fa'),                // submenu text
             'exist',                            // capability
             '2fa-keystroke-dynamics-calibrate',                 // submenu slug
-            array('CTU_FIT_2FA_KD_Keystroke', 'html_calibrate_form')     // page content callback
+            array('CTU_FIT_2FA_KD_Keystroke', 'output_calibrate_profile_page')     // page content callback
         );
 
         remove_submenu_page('2fa-keystroke-dynamics', '2fa-keystroke-dynamics');
@@ -83,7 +88,7 @@ class CTU_FIT_2FA_KD_Core
             add_settings_error(
                 'ctu_fit_2fa_kd_messages',
                 'ctu_fit_2fa_kd_updated',
-                'Settings saved.',
+                __('Settings saved.', 'ctu-fit-2fa'),
                 'updated'
             );
 
@@ -91,7 +96,7 @@ class CTU_FIT_2FA_KD_Core
                 add_settings_error(
                     'ctu_fit_2fa_kd_messages',
                     'ctu_fit_2fa_kd_message_warning',
-                    'Warning: Your typing profile is not calibrated.', // todo add link
+                    __('Warning: Your typing profile is not calibrated.', 'ctu-fit-2fa'),
                     'warning'
                 );
             }
@@ -118,7 +123,7 @@ class CTU_FIT_2FA_KD_Core
 
         $nonce = CTU_FIT_2FA_KD_Security::create_nonce($user);
         if ( ! $nonce ) {
-            wp_die( esc_html__( 'Failed to create a login nonce.', 'two-factor' ) );
+            wp_die( esc_html__( 'Failed to create a login nonce.', 'ctu_fit_2fa_kd' ) );
         }
 
 
@@ -179,13 +184,13 @@ class CTU_FIT_2FA_KD_Core
                 CTU_FIT_2FA_KD_Email::html_form($user_login, $use_keystroke_dynamics_method_url, $nonce, $interim_login);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
-                if(!$keystroke_profile_available){
-                    wp_die('Your keystroke dynamics profile is not calibrated.');
+                if (!$keystroke_profile_available) {
+                    wp_die( esc_html__( 'Your keystroke dynamics profile is not calibrated.', 'ctu-fit-2fa' ) );
                 }
-                CTU_FIT_2FA_KD_Keystroke::html_verify_form($user_login, $use_email_method_url, $nonce, $redirect_url, $interim_login);
+                CTU_FIT_2FA_KD_Keystroke::output_verify_page($user_login, $use_email_method_url, $nonce, $redirect_url, $interim_login);
                 break;
             default:
-                wp_die('Unsupported 2FA method.');
+                wp_die( esc_html__( 'Unsupported 2FA method.', 'ctu-fit-2fa' ) );
         }
 
     }

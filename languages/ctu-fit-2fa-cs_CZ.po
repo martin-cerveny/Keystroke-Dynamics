@@ -1,0 +1,138 @@
+# Copyright (C) 2025 
+# This file is distributed under the same license as the 2FA via Keystroke Dynamics plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: 2FA via Keystroke Dynamics\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ctu-fit-2fa\n"
+"POT-Creation-Date: 2025-03-30T07:32:06+00:00\n"
+"PO-Revision-Date: 2025-03-30 10:11+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.5\n"
+"X-Domain: ctu-fit-2fa\n"
+
+#. Plugin Name of the plugin
+#: keystroke-dynamics.php includes/CTU_FIT_2FA_KD_Keystroke.php:280
+msgid "2FA via Keystroke Dynamics"
+msgstr "Dvoufázové ověření dynamikou psaní"
+
+#: includes/CTU_FIT_2FA_KD_Core.php:41 includes/CTU_FIT_2FA_KD_Core.php:42
+msgid "2FA Keystroke Dynamics"
+msgstr "2FA Dynamika psaní"
+
+#: includes/CTU_FIT_2FA_KD_Core.php:52 includes/CTU_FIT_2FA_KD_Core.php:53
+msgid "Settings"
+msgstr "Nastavení"
+
+#: includes/CTU_FIT_2FA_KD_Core.php:61 includes/CTU_FIT_2FA_KD_Core.php:62
+#: templates/keystroke_calibrate.php:15
+msgid "Calibrate Profile"
+msgstr "Kalibrovat profil"
+
+#: includes/CTU_FIT_2FA_KD_Core.php:86
+msgid "Settings saved."
+msgstr "Nastavení uloženo"
+
+#: includes/CTU_FIT_2FA_KD_Core.php:94
+msgid "Warning: Your typing profile is not calibrated."
+msgstr "Upozornění: Váš profil psaní není kalibrován."
+
+#: includes/CTU_FIT_2FA_KD_Core.php:183
+msgid "Your keystroke dynamics profile is not calibrated."
+msgstr "Váš profil psaní není kalibrován."
+
+#: includes/CTU_FIT_2FA_KD_Core.php:188
+msgid "Unsupported 2FA method."
+msgstr "Nepodporovaná metoda dvoufázového ověření."
+
+#: includes/CTU_FIT_2FA_KD_Email.php:39
+msgid "2FA via Email"
+msgstr "Dvoufázové ověření emailem"
+
+#: includes/CTU_FIT_2FA_KD_Email.php:108
+msgid "Code expired."
+msgstr "Platnost kódu vypršela."
+
+#: includes/CTU_FIT_2FA_KD_Email.php:109
+msgid "Invalid code."
+msgstr "Neplatný kód."
+
+#: includes/CTU_FIT_2FA_KD_Email.php:159
+msgid "Email sent."
+msgstr "Email byl odeslán."
+
+#: includes/CTU_FIT_2FA_KD_Email.php:230
+msgid "Verification Code"
+msgstr "Ověřovací kód"
+
+#: includes/CTU_FIT_2FA_KD_Email.php:232
+msgid "Your verification code is: %s"
+msgstr "Váš ověřovací kód je: %s"
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:196
+msgid "Something went wrong. Please repeat the login process."
+msgstr "Něco se pokazilo. Opakujte prosím přihlašovací proces."
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:211
+msgid "Success."
+msgstr "Úspěšně dokončeno."
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:219
+msgid "Your typing does not match. Please try again."
+msgstr "Styl psaní se neshoduje. Zkuste to prosím znovu."
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:264
+msgid "Profile successfully updated."
+msgstr "Profil byl úspěšně aktualizován."
+
+#: includes/CTU_FIT_2FA_KD_Security.php:157
+msgid "Error: API login for user disabled."
+msgstr "Chyba: API přihlášení pro tohoto uživatele je zakázáno."
+
+#: templates/email_code_form.php:26
+msgid "Email code"
+msgstr "Emailový kód"
+
+#: templates/email_code_form.php:31
+msgid "Resend Code"
+msgstr "Znovu odeslat kód"
+
+#: templates/email_code_form.php:37
+msgid "Use keystroke dynamics instead"
+msgstr "Ověřit se přes dynamiku psaní"
+
+#: templates/interim_success.php:13
+msgid "Two factor verification was successful."
+msgstr "Dvoufaktorové ověření proběhlo úspěšně."
+
+#: templates/keystroke_calibrate.php:22 templates/keystroke_verify.php:30
+msgid "Type the following text"
+msgstr "Napište následující text"
+
+#: templates/keystroke_calibrate.php:25 templates/keystroke_verify.php:33
+msgid "Type here"
+msgstr "Pište sem"
+
+#: templates/keystroke_calibrate.php:28 templates/keystroke_verify.php:36
+msgid "Clear"
+msgstr "Vynulovat"
+
+#: templates/keystroke_calibrate.php:31
+msgid "Next"
+msgstr "Další"
+
+#: templates/keystroke_verify.php:39
+msgid "Submit"
+msgstr "Potvrdit"
+
+#: templates/keystroke_verify.php:44
+msgid "Use email instead"
+msgstr "Ověřit se emailovým kódem"
+
+#: templates/settings.php:20
+msgid "Enable"
+msgstr "Aktivovat"

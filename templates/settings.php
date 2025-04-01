@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
         <table class="form-table">
             <tr>
                 <th scope="row">
-                    Enable
+                    <?php esc_html_e('Enable', 'ctu-fit-2fa'); ?>
                 </th>
                 <td>
                     <input type="checkbox" name="enable"

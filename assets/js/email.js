@@ -16,8 +16,6 @@ function submitCode(code) {
     })
         .then(response => response.json())
         .then(result => {
-            console.log("Response:", result);
-
             if (result.success) {
                 window.location.href = variables.redirect_url;
             } else {
@@ -51,8 +49,6 @@ function resendCode() {
     })
         .then(response => response.json())
         .then(result => {
-            console.log("Response:", result);
-
             showMessage(result.message, 'success');
 
         })

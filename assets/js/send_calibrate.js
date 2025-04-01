@@ -1,6 +1,7 @@
 function send_keystroke_data(profile){
     const data = {
-        profile: profile
+        profile: profile,
+        phrase_id: variablesSendCalibrate.phrase_id
     };
 
 
@@ -16,7 +17,7 @@ function send_keystroke_data(profile){
         .then(result => {
 
             if (result.success){
-                showMessage(result.message, 'success');
+                redirectBack();
             } else {
                 showMessage(result.message, 'error');
             }
@@ -28,15 +29,17 @@ function send_keystroke_data(profile){
         });
 }
 
-
+function redirectBack(){
+    window.location.href = variablesSendCalibrate.select_phrase_url;
+}
 
 document.addEventListener("DOMContentLoaded", function () {
 
     const inputField = document.getElementById("keystroke-input");
     const clearButton = document.getElementById("clear-button");
     const form = document.getElementById("form");
+    const exitButton = document.getElementById("exit-calibration-btn");
     const progress = document.getElementById("progress");
-
     let keyEvents = [];
     let profile = [];
     function clear() {
@@ -44,6 +47,8 @@ document.addEventListener("DOMContentLoaded", function () {
         keyEvents = [];
         inputField.focus();
     }
+
+    exitButton.addEventListener('click', redirectBack);
 
     clear();
 
@@ -59,31 +64,47 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     updateSampleNumber();
 
+
+
     inputField.addEventListener("keydown", function (e) {
-        const now = performance.now();
         keyEvents.push({
             type: "down",
             code: e.code,
-            key: e.key,
-            time: now,
+            key: null,
+            isPrintable: false,
+            isComposing: true,
+            time: e.timeStamp,
         });
-
     });
 
     inputField.addEventListener("keyup", function (e) {
-        const now = performance.now();
         keyEvents.push({
             type: "up",
             code: e.code,
-            key: e.key,
-            time: now,
+            time: e.timeStamp,
         });
     });
+
+    inputField.addEventListener("beforeinput", function (e){
+        if(keyEvents.length > 0){
+            keyEvents[keyEvents.length-1].key = e.data;
+            keyEvents[keyEvents.length-1].isComposing = e.isComposing;
+            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
+        }
+        console.log(e.data);
+    });
+
+    inputField.addEventListener("compositionend", function (e){
+        if(keyEvents.length > 0){
+            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
+        }
+    })
+
+
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
         const submitTime = performance.now();
-
         const target = variablesSendCalibrate.phrase;
         const keys = keyEventsToVectors(keyEvents, submitTime);
         const [typo, result] = editDistance(keys, target);

@@ -84,8 +84,7 @@ function editDistance(source, target) {
                 }
 
             }
-            console.log(s, t);
-            console.log(options);
+
             matrix[s][t] = options;
         }
     }
@@ -96,7 +95,6 @@ function editDistance(source, target) {
         holdTime: null
     }));
 
-    // console.log(source);
 
 
     let index = {s: 0, t: 0};
@@ -105,7 +103,6 @@ function editDistance(source, target) {
 
     while (index.t < targetLength) {
         if (currentAction === ACTIONS.MATCH) {
-            console.log("matching: ", index.s, " to: ", index.t);
             result[index.t].timeToNextPress = source[index.s].timeToNextPress;
             result[index.t].holdTime = source[index.s].holdTime;
         } else if (index.t > 0) {
@@ -119,14 +116,12 @@ function editDistance(source, target) {
         index = getNextPosition(index.s, index.t, currentAction);
         currentAction = newAction;
     }
-    console.log(result);
-
     return [noTypoScore(target) - totalScore, result];
 }
 
 
 function isPrintableKey(key) {
-    return key.length === 1;
+    return key && key.length === 1;
 }
 
 function noTypoScore(phrase){
@@ -138,40 +133,57 @@ function noTypoScore(phrase){
 }
 
 function keyEventsToVectors(keyEvents, submitTime) {
-    let previousPressTime = null;
-    let passed = {};
-    const keys = [];
-    for(const event of keyEvents){
-        if(event.type === "down" && isPrintableKey(event.key)){
-            if(previousPressTime){
-                keys[keys.length - 1].timeToNextPress = event.time - previousPressTime;
-            }
-            keys.push({
-                key: event.key,
-                timeToNextPress: null,
-                holdTime: submitTime // If no keyup event occurs, the hold time is assumed to last until the end.
-            });
-            const longHold = passed[event.code];
-            if(longHold){
-                delete passed[event.code];
-                keys[longHold.index].holdTime = event.time - longHold.time;
-            }
-            passed[event.code] = {
-                time: event.time,
-                index: keys.length - 1
-            }
-            previousPressTime = event.time;
 
-        } else { // up
-            const downKey = passed[event.code];
-            delete passed[event.code];
-            if(downKey){
-                keys[downKey.index].holdTime = event.time - downKey.time;
+    const keys = [];
+    const allKeys = [];
+
+    for (let i = 0; i < keyEvents.length; i++) {
+        const event = keyEvents[i];
+        if(event.type === "down"){
+            allKeys.push({
+                key: event.key,
+                isPrintable: event.isPrintable,
+                downTime: event.time,
+                upTime: submitTime,
+                isComposing: event.isComposing
+            });
+            for(let j = i + 1; j < keyEvents.length; j++){
+                const nextEvent = keyEvents[j];
+                if(nextEvent.code === event.code){
+                    allKeys[allKeys.length-1].upTime = nextEvent.time;
+                    break;
+                }
             }
         }
     }
 
+    let previousDownTime = null;
+    for(let i = 0; i < allKeys.length;){
+        const key = allKeys[i];
+        const downTime = key.downTime;
+        let holdTime = key.upTime - key.downTime;
 
+        let j = i;
+        while(j < allKeys.length && !allKeys[j].isPrintable){
+            j++;
+            holdTime += allKeys[j].upTime - allKeys[j].downTime;
+        }
+
+        if(j < allKeys.length && allKeys[j].isPrintable){
+            if(keys.length > 0){
+                keys[keys.length - 1].timeToNextPress = downTime - previousDownTime;
+            }
+            keys.push(
+                {
+                    key: allKeys[j].key,
+                    timeToNextPress: null,
+                    holdTime: holdTime
+                }
+            );
+            previousDownTime = downTime;
+        }
+        i = j+1;
+    }
 
     return keys;
 }

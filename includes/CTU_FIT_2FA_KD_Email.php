@@ -36,7 +36,7 @@ class CTU_FIT_2FA_KD_Email
     public static function html_form($user_login, $use_keystroke_dynamics_url, $nonce, $interim_login)
     {
 
-        $title = '2FA via Email';
+        $title = __('2FA via Email', 'ctu-fit-2fa');
         $verify_url = self::get_verify_url();
         $resend_url = self::get_resend_url();
         $user = $user = get_user_by('login', $user_login);
@@ -103,7 +103,10 @@ class CTU_FIT_2FA_KD_Email
                 'message' => ''
             ));
         } else {
-            $message = !self::code_is_active($user) ? 'Code expired.' : 'Invalid code.';
+
+            $message = !self::code_is_active($user)
+                ? __('Code expired.', 'ctu-fit-2fa')
+                : __('Invalid code.', 'ctu-fit-2fa');
 
             return rest_ensure_response(array(
                 'success' => false,
@@ -144,16 +147,15 @@ class CTU_FIT_2FA_KD_Email
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         // check nonce
-
+        // todo
         $user = get_user_by('login', $user_login);
 
         self::generate_code_and_send_email($user);
-        // generate new nonce
 
         return rest_ensure_response(array(
             'success' => true,
             'nonce' => $nonce,
-            'message' => 'Email sent.'
+            'message' => __('Email sent.', 'ctu-fit-2fa')
         ));
     }
 
@@ -224,12 +226,15 @@ class CTU_FIT_2FA_KD_Email
         $code = self::generate_code($user);
 
         $to = $user->user_email;
-        $subject = 'Verification Code';
-        $message = "Your verification code is: $code";
+        $subject = __('Verification Code', 'ctu-fit-2fa');
+        $message = sprintf(
+            __('Your verification code is: %s', 'ctu-fit-2fa'),
+            $code
+        );
 
         $headers = array('Content-Type: text/plain; charset=UTF-8');
 
-        if (wp_mail($to, $subject, $message, $headers)) {
+        if (wp_mail($to, $subject, $message, $headers)  ) {
             return true;
         } else {
             return false;

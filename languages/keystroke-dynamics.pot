@@ -1,0 +1,144 @@
+# Copyright (C) 2025 
+# This file is distributed under the same license as the 2FA via Keystroke Dynamics plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: 2FA via Keystroke Dynamics\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ctu-fit-2fa\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-03-30T07:32:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: ctu-fit-2fa\n"
+
+#. Plugin Name of the plugin
+#: keystroke-dynamics.php
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:280
+msgid "2FA via Keystroke Dynamics"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:41
+#: includes/CTU_FIT_2FA_KD_Core.php:42
+msgid "2FA Keystroke Dynamics"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:52
+#: includes/CTU_FIT_2FA_KD_Core.php:53
+msgid "Settings"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:61
+#: includes/CTU_FIT_2FA_KD_Core.php:62
+#: templates/keystroke_calibrate.php:15
+msgid "Calibrate Profile"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:86
+msgid "Settings saved."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:94
+msgid "Warning: Your typing profile is not calibrated."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:183
+msgid "Your keystroke dynamics profile is not calibrated."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Core.php:188
+msgid "Unsupported 2FA method."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Email.php:39
+msgid "2FA via Email"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Email.php:108
+msgid "Code expired."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Email.php:109
+msgid "Invalid code."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Email.php:159
+msgid "Email sent."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Email.php:230
+msgid "Verification Code"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Email.php:232
+msgid "Your verification code is: %s"
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:196
+msgid "Something went wrong. Please repeat the login process."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:211
+msgid "Success."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:219
+msgid "Your typing does not match. Please try again."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Keystroke.php:264
+msgid "Profile successfully updated."
+msgstr ""
+
+#: includes/CTU_FIT_2FA_KD_Security.php:157
+msgid "Error: API login for user disabled."
+msgstr ""
+
+#: templates/email_code_form.php:26
+msgid "Email code"
+msgstr ""
+
+#: templates/email_code_form.php:31
+msgid "Resend Code"
+msgstr ""
+
+#: templates/email_code_form.php:37
+msgid "Use keystroke dynamics instead"
+msgstr ""
+
+#: templates/interim_success.php:13
+msgid "Two factor verification was successful."
+msgstr ""
+
+#: templates/keystroke_calibrate.php:22
+#: templates/keystroke_verify.php:30
+msgid "Type the following text"
+msgstr ""
+
+#: templates/keystroke_calibrate.php:25
+#: templates/keystroke_verify.php:33
+msgid "Type here"
+msgstr ""
+
+#: templates/keystroke_calibrate.php:28
+#: templates/keystroke_verify.php:36
+msgid "Clear"
+msgstr ""
+
+#: templates/keystroke_calibrate.php:31
+msgid "Next"
+msgstr ""
+
+#: templates/keystroke_verify.php:39
+msgid "Submit"
+msgstr ""
+
+#: templates/keystroke_verify.php:44
+msgid "Use email instead"
+msgstr ""
+
+#: templates/settings.php:20
+msgid "Enable"
+msgstr ""

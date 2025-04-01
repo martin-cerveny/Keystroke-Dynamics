@@ -39,25 +39,39 @@ document.addEventListener("DOMContentLoaded", function () {
     let keyEvents = [];
 
     inputField.addEventListener("keydown", function (e) {
-        const now = performance.now();
         keyEvents.push({
             type: "down",
             code: e.code,
-            key: e.key,
-            time: now,
+            key: null,
+            isPrintable: false,
+            isComposing: true,
+            time: e.timeStamp,
         });
-
     });
 
     inputField.addEventListener("keyup", function (e) {
-        const now = performance.now();
         keyEvents.push({
             type: "up",
             code: e.code,
-            key: e.key,
-            time: now,
+            time: e.timeStamp,
         });
     });
+
+    inputField.addEventListener("beforeinput", function (e){
+        if(keyEvents.length > 0){
+            keyEvents[keyEvents.length-1].key = e.data;
+            keyEvents[keyEvents.length-1].isComposing = e.isComposing;
+            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
+        }
+        console.log(e.data);
+    });
+
+    inputField.addEventListener("compositionend", function (e){
+        if(keyEvents.length > 0){
+            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
+        }
+    })
+
 
     function reset() {
         inputField.value = "";

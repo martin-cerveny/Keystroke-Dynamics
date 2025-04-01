@@ -37,6 +37,84 @@ label {
     text-align: left;
 }
 
+.select-language {
+    text-align: left;
+}
+
+.phrase-row {
+    display: flex;
+    background: #f9fafb;
+    align-items: center;           /* srovná vertikálně */
+    justify-content: space-between; /* rozdělí do stran */
+    gap: 0.5rem;
+    padding: 2px;
+}
+
+.new-phrase-btn{
+    margin: 5px;
+}
+
+
+.icon-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    color: inherit; /* zdědí barvu z okolí */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hidden {
+    display: none;
+}
+
+.text-button {
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    display: inline;
+    font: inherit;
+    color: #0073aa;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: color 0.2s ease;
+}
+
+.text-button:hover {
+    color: #005177;
+    text-decoration: none;
+}
+
+.text-button:disabled {
+    color: #aaa;
+    cursor: not-allowed;
+    text-decoration: none;
+}
+
+.icon-button .icon {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.2s ease;
+}
+
+.icon-button:hover .icon {
+    transform: rotate(90deg);
+    color: #0073aa; /* nebo jakoukoli barvu chceš */
+}
+
+.icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+.icon-button:disabled .icon {
+    transform: none;
+    color: inherit;
+}
+
 .code-input {
     text-transform: uppercase;
     font-family: monospace;
@@ -172,11 +250,11 @@ button:focus-visible {
 }
 
 .phrase {
-    background: #f9fafb;
     padding: 10px;
     font-style: italic;
     text-align: center;
     font-size: 14px;
+    flex: 1;
 }
 
 
