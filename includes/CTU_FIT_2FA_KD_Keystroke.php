@@ -622,7 +622,7 @@ class CTU_FIT_2FA_KD_Keystroke
         );
 
 
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/keystroke_verify.php';
+        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/verify_keystroke.php';
     }
 
     public static function output_calibrate_profile_page()
@@ -660,7 +660,7 @@ class CTU_FIT_2FA_KD_Keystroke
         );
         $languages = self::get_all_phrases_languages();
         $default_language_code = self::get_default_phrase_language();
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/keystroke_select_phrase.php';
+        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/calibrate_select_phrase.php';
 
     }
 
@@ -698,7 +698,7 @@ class CTU_FIT_2FA_KD_Keystroke
         );
 
 
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/keystroke_calibrate.php';
+        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/calibrate_typing_input.php';
     }
 
 //======================================================================================================================

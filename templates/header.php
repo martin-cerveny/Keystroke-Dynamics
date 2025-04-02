@@ -19,6 +19,6 @@ add_action( 'login_head', function() {
     <title><?php echo esc_html($title); ?></title>
     <?php do_action( 'login_head' ); ?>
 </head>
-<body class="ctufit2fakd-login<?php echo esc_attr( $interim_login ? ' interim-login' : '' ); ?><?php echo esc_attr( $interim_login_success ? ' interim-login-success' : '' ); ?>">
+<body class="ctufit2fakd <?php echo esc_attr( $interim_login ? ' interim-login' : '' ); ?><?php echo esc_attr( $interim_login_success ? ' interim-login-success' : '' ); ?>">
 <?php
 

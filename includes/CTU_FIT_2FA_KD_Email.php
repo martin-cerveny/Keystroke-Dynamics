@@ -55,7 +55,7 @@ class CTU_FIT_2FA_KD_Email
         ));
 
 
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/email_code_form.php';
+        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/verify_email_code.php';
     }
 
     public static function register_verify_route()

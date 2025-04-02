@@ -3,16 +3,16 @@ function showMessage(message, type = 'error') {
 
     switch (type){
         case 'error':
-            msgBox.className = 'ctufit2fakd-form-popup-message ctufit2fakd-error-message';
+            msgBox.className = 'ctufit2fakd ctufit2fakd-form-popup-message ctufit2fakd-error-message';
             break;
         case 'processing':
-            msgBox.className = 'ctufit2fakd-form-popup-message ctufit2fakd-processing-message';
+            msgBox.className = 'ctufit2fakd ctufit2fakd-form-popup-message ctufit2fakd-processing-message';
             break;
         case 'success':
-            msgBox.className = 'ctufit2fakd-form-popup-message ctufit2fakd-success-message';
+            msgBox.className = 'ctufit2fakd ctufit2fakd-form-popup-message ctufit2fakd-success-message';
             break;
         default:
-            msgBox.className = 'ctufit2fakd-form-popup-message';
+            msgBox.className = 'ctufit2fakd ctufit2fakd-form-popup-message';
 
     }
 
@@ -22,5 +22,5 @@ function showMessage(message, type = 'error') {
 function hideMessage() {
     const msgBox = document.getElementById('ctufit2fakd-form-popup-message');
     msgBox.textContent = '';
-    msgBox.className = 'ctufit2fakd-form-popup-message';
+    msgBox.className = 'ctufit2fakd ctufit2fakd-form-popup-message';
 }
