@@ -20,10 +20,10 @@ function submitCode(code) {
                 window.location.href = variables.redirect_url;
             } else {
                 showMessage(result.message);
+                variables.nonce = result.nonce
             }
         })
         .catch(error => {
-            console.error("Error:", error);
             showMessage("Something went wrong.");
         });
 }
@@ -60,9 +60,9 @@ function resendCode() {
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("form");
-    const input = document.getElementById("code-input");
-    const resendBtn = document.getElementById("resend-button");
+    const form = document.getElementById("ctufit2fakd-form");
+    const input = document.getElementById("ctufit2fakd-code-input");
+    const resendBtn = document.getElementById("ctufit2fakd-resend-button");
     input.focus();
     resendCode();
 
@@ -82,6 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (input.value.length === requiredLength) {
             const code = input.value.trim().toUpperCase();
             submitCode(code);
+            input.value = "";
         }
     });
 

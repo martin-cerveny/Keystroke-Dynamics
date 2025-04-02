@@ -1,15 +1,10 @@
 <?php
-
+//todo header
 /*
  * Plugin Name: 2FA via Keystroke Dynamics
  * Text Domain: ctu-fit-2fa
  * Domain Path: /languages
  */
-add_action('plugins_loaded', function () {
-    error_log('Text domain loaded');
-    load_plugin_textdomain('ctu-fit-2fa', false, dirname(plugin_basename(__FILE__)) . '/languages');
-});
-
 
 define( 'CTU_FIT_2FA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -17,6 +12,9 @@ define( 'CTU_FIT_2FA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 define('CTU_FIT_2FA_PLUGIN_VERSION', '1.0');
 
+add_action('plugins_loaded', function () {
+    load_plugin_textdomain('ctu-fit-2fa', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
 
 require_once CTU_FIT_2FA_PLUGIN_DIR . 'includes/CTU_FIT_2FA_KD_Security.php';
 

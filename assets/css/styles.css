@@ -4,7 +4,7 @@
     padding: 0;
 }
 
-body.ctu-fit-2fa-kd-login {
+body.ctufit2fakd-login {
     background: #f0f0f1;
     color: #3c434a;
     font-size: 14px;
@@ -12,50 +12,43 @@ body.ctu-fit-2fa-kd-login {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 }
 
-.form-box {
+.ctufit2fakd-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     background: white;
     padding: 24px;
     border: 1px solid #c3c4c7;
-    width: 400px;
+    width: 100%;
     text-align: center;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-label {
+.ctufit2fakd-input-label {
     font-weight: 500;
     font-size: 14px;
     text-align: left;
 }
 
-.select-language {
+.ctufit2fakd-select-language {
     text-align: left;
 }
 
-.phrase-row {
+.ctufit2fakd-phrase-row {
     display: flex;
     background: #f9fafb;
-    align-items: center;           /* srovná vertikálně */
-    justify-content: space-between; /* rozdělí do stran */
+    align-items: center;
+    justify-content: space-between;
     gap: 0.5rem;
+    min-height: 50px;
     padding: 2px;
 }
 
-.new-phrase-btn{
-    margin: 5px;
-}
 
-
-.icon-button {
+.ctufit2fakd-icon-button {
     background: none;
     border: none;
     cursor: pointer;
@@ -66,11 +59,8 @@ label {
     align-items: center;
     justify-content: center;
 }
-.hidden {
-    display: none;
-}
 
-.text-button {
+.ctufit2fakd-text-button {
     background: none;
     border: none;
     padding: 4px 8px;
@@ -82,40 +72,40 @@ label {
     transition: color 0.2s ease;
 }
 
-.text-button:hover {
+.ctufit2fakd-text-button:hover {
     color: #005177;
     text-decoration: none;
 }
 
-.text-button:disabled {
+.ctufit2fakd-text-button:disabled {
     color: #aaa;
     cursor: not-allowed;
     text-decoration: none;
 }
 
-.icon-button .icon {
+.ctufit2fakd-icon-button .icon {
     width: 20px;
     height: 20px;
     transition: transform 0.2s ease;
 }
 
-.icon-button:hover .icon {
+.ctufit2fakd-icon-button:hover .icon {
     transform: rotate(90deg);
     color: #0073aa; /* nebo jakoukoli barvu chceš */
 }
 
-.icon-button:disabled {
+.ctufit2fakd-icon-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
 
-.icon-button:disabled .icon {
+.ctufit2fakd-icon-button:disabled .icon {
     transform: none;
     color: inherit;
 }
 
-.code-input {
+.ctufit2fakd-code-input {
     text-transform: uppercase;
     font-family: monospace;
     letter-spacing: 10px;
@@ -128,7 +118,13 @@ label {
     background: #fff;
 }
 
-.keystroke-input {
+.ctufit2fakd-code-input:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+.ctufit2fakd-keystroke-input {
     padding: 10px;
     border: 1px solid #8c8f94;
     border-radius: 3px;
@@ -137,93 +133,92 @@ label {
     background: #fff;
 }
 
-input:focus {
+.ctufit2fakd-keystroke-input:focus {
     border-color: #2271b1;
     box-shadow: 0 0 0 1px #2271b1;
     outline: none;
 }
 
-.keystroke-message {
-    padding: 5px;
-    margin: 10px 0;
-    border-radius: 3px;
-    font-size: 14px;
-    text-align: left;
-    min-height: 30px;
-    align-items: center;
+
+
+.ctufit2fakd-form-popup-message {
+    background-color: white;
+    border-top: 1px solid #c3c4c7;
+    border-bottom: 1px solid #c3c4c7;
+    line-height: 1.5;
+    min-height: 1.5em;
+    font-size: 13px;
+    border-right: 1px solid #c3c4c7;
+    padding: 12px 16px;
+    display: block;
+    margin: 16px 0;
+    visibility: hidden;
+    width: 100%;
 }
 
-.keystroke-message.keystroke-error-message {
-    background-color: #fef2f2;
-    color: #b91c1c;
-    border: 1px solid #c33f1d;
+.ctufit2fakd-form-popup-message.ctufit2fakd-error-message {
+    visibility: visible;
+    border-left: 4px solid #d63638;
 }
 
-.keystroke-message.keystroke-processing-message {
-    background-color: #eff6ff;
-    color: #1e40af;
-    border: 1px solid #2768c3;
+.ctufit2fakd-form-popup-message.ctufit2fakd-processing-message {
+    visibility: visible;
+    border-left: 4px solid #72aee6;
 }
 
-.keystroke-message.keystroke-success-message {
-    background-color: #e2f3db;
-    color: #065f46;
-    border: 1px solid #0b6b22;
+.ctufit2fakd-form-popup-message.ctufit2fakd-success-message {
+    visibility: visible;
+    border-left: 4px solid #00a32a;
 }
 
-.buttons {
+.ctufit2fakd-buttons {
     display: flex;
     gap: 10px;
     width: 100%;
 }
 
-.buttons button {
+.ctufit2fakd-buttons button {
     flex: 1;
     text-align: center;
     padding: 12px;
-}
-
-button {
-    padding: 10px;
     border: none;
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
     border-radius: 3px;
-    transition: background 0.2s ease-in-out;
 }
 
-button:focus-visible {
+.ctufit2fakd-buttons button:focus-visible {
     outline: 2px solid #2271b1;
     outline-offset: 1px;
 }
 
 
-.primary-button {
+.ctufit2fakd-primary-button {
     background: #2271b1;
     color: white;
 
 }
 
-.primary-button:hover {
+.ctufit2fakd-primary-button:hover {
     background: #135e96;
 }
 
-.primary-button:active {
+.ctufit2fakd-primary-button:active {
     background: #043959;
 }
 
 
-.btn-secondary {
+.ctufit2fakd-secondary-button {
     background: #e5e7eb;
     color: black;
 }
 
-.btn-secondary:hover {
+.ctufit2fakd-secondary-button:hover {
     background: #d1d5db;
 }
 
-.icon svg {
+.ctufit2fakd-icon svg {
     width: 50px;
     height: 50px;
     fill: #2271b1;
@@ -231,58 +226,78 @@ button:focus-visible {
 }
 
 /* === LINKS === */
-.link a {
+.ctufit2fakd-link {
     display: block;
     margin-top: 12px;
+}
+
+.ctufit2fakd-link a {
     font-size: 14px;
     color: #2271b1;
     text-decoration: none;
     font-weight: 500;
 }
 
-.link a:hover {
+.ctufit2fakd-link a:hover {
     text-decoration: underline;
 }
 
-.link a:focus-visible {
+.ctufit2fakd-link a:focus-visible {
     outline: none;
     text-decoration: underline;
 }
 
-.phrase {
+.ctufit2fakd-phrase {
     padding: 10px;
     font-style: italic;
     text-align: center;
     font-size: 14px;
     flex: 1;
+    margin: 0;
 }
 
 
 @media (max-width: 480px) {
-    .container {
+    .ctufit2fakd-page-container {
         padding: 10px;
     }
 
-    .form-box {
+    .ctufit2fakd-form-wrapper {
         padding: 20px;
     }
 
-    input,
-    button {
+    .ctufit2fakd-input,
+    .ctufit2fakd-button {
         font-size: 14px;
     }
 }
 
-.container {
+.ctufit2fakd-page-container {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: flex-start;
     align-items: center;
-    padding-top: 100px;
     width: 100%;
 
 }
 
-.progress {
+.ctufit2fakd-form-section {
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.ctufit2fakd-message-area{
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.ctufit2fakd-progress {
     font-size: 20px;
     font-weight: 500;
     color: #3c434a;

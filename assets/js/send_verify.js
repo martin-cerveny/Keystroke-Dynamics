@@ -20,6 +20,7 @@ function send_keystroke_data(keys){
                 window.location.replace(variablesSendVerify.redirect);
             } else {
                 showMessage(result.message, 'error');
+                variablesSendVerify.nonce = result.nonce
             }
 
 
@@ -32,9 +33,9 @@ function send_keystroke_data(keys){
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    const inputField = document.getElementById("keystroke-input");
-    const clearButton = document.getElementById("clear-button");
-    const form = document.getElementById("form");
+    const inputField = document.getElementById("ctufit2fakd-keystroke-input");
+    const clearButton = document.getElementById("ctufit2fakd-clear-button");
+    const form = document.getElementById("ctufit2fakd-form");
 
     let keyEvents = [];
 
@@ -63,7 +64,6 @@ document.addEventListener("DOMContentLoaded", function () {
             keyEvents[keyEvents.length-1].isComposing = e.isComposing;
             keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
         }
-        console.log(e.data);
     });
 
     inputField.addEventListener("compositionend", function (e){

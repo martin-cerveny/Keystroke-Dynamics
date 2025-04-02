@@ -1,28 +1,26 @@
 function showMessage(message, type = 'error') {
-    const msgBox = document.getElementById('message');
+    const msgBox = document.getElementById('ctufit2fakd-form-popup-message');
 
     switch (type){
         case 'error':
-            msgBox.className = 'keystroke-message keystroke-error-message';
+            msgBox.className = 'ctufit2fakd-form-popup-message ctufit2fakd-error-message';
             break;
         case 'processing':
-            msgBox.className = 'keystroke-message keystroke-processing-message';
+            msgBox.className = 'ctufit2fakd-form-popup-message ctufit2fakd-processing-message';
             break;
         case 'success':
-            msgBox.className = 'keystroke-message keystroke-success-message';
+            msgBox.className = 'ctufit2fakd-form-popup-message ctufit2fakd-success-message';
             break;
         default:
-            msgBox.className = 'keystroke-message';
+            msgBox.className = 'ctufit2fakd-form-popup-message';
 
     }
 
-
     msgBox.textContent = message;
-    msgBox.style.display = 'block';
 }
 
 function hideMessage() {
-    const msgBox = document.getElementById('message');
+    const msgBox = document.getElementById('ctufit2fakd-form-popup-message');
     msgBox.textContent = '';
-    msgBox.className = 'keystroke-message';
+    msgBox.className = 'ctufit2fakd-form-popup-message';
 }

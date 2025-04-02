@@ -101,7 +101,7 @@ class CTU_FIT_2FA_KD_Core
                 );
             }
         }
-        $user_option = self::is_user_using_two_factor($user);
+        $enabled = self::is_user_using_two_factor($user);
         require CTU_FIT_2FA_PLUGIN_DIR . 'templates/settings.php';
     }
 
@@ -151,7 +151,7 @@ class CTU_FIT_2FA_KD_Core
 
         $verified = CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce);
         if(!$verified){
-            wp_safe_redirect( home_url() );
+            wp_safe_redirect( home_url('wp-login.php') );
             return;
         }
 

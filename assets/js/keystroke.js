@@ -156,17 +156,20 @@ function keyEventsToVectors(keyEvents, submitTime) {
             }
         }
     }
-
     let previousDownTime = null;
     for(let i = 0; i < allKeys.length;){
         const key = allKeys[i];
         const downTime = key.downTime;
-        let holdTime = key.upTime - key.downTime;
+        let holdTime = 0;
 
         let j = i;
-        while(j < allKeys.length && !allKeys[j].isPrintable){
+        while(j < allKeys.length){
+            const currentHold = allKeys[j].upTime - allKeys[j].downTime;
+            holdTime += currentHold;
+            if(allKeys[j].isPrintable){
+                break;
+            }
             j++;
-            holdTime += allKeys[j].upTime - allKeys[j].downTime;
         }
 
         if(j < allKeys.length && allKeys[j].isPrintable){
@@ -184,6 +187,5 @@ function keyEventsToVectors(keyEvents, submitTime) {
         }
         i = j+1;
     }
-
     return keys;
 }

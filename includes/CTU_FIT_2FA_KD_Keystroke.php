@@ -375,15 +375,16 @@ class CTU_FIT_2FA_KD_Keystroke
         $profile_vectors = self::profile_to_vectors($profile);
 
         $score = self::matcher($sample_vector, $profile_vectors);
-        $score_threshold = 10000;
+        $score_threshold = self::get_threshold($profile_vectors);
 
         if ($score <= $score_threshold) {
 
+            self::update_profile($user, $sample);
             CTU_FIT_2FA_KD_Security::log_user_in($user);
 
             return rest_ensure_response(array(
                 'success' => true,
-                'message' => "sample: ". json_encode($sample_vector) . json_encode(self::profile_vectors_to_template($profile_vectors)) . "score: $score"// __("Success.", 'ctu-fit-2fa')
+                'message' => __("Success.", 'ctu-fit-2fa')
             ));
 
         } else {
@@ -674,8 +675,7 @@ class CTU_FIT_2FA_KD_Keystroke
         $user = wp_get_current_user();
         $nonce = wp_create_nonce('wp_rest');
         $calibrate_url = self::get_rest_url_calibrate();
-        $change_phrase_url = self::get_rest_url_change_phrase();
-
+        $exit_calibration_url = self::get_page_url_calibrate();
 
         wp_enqueue_style('ctu_fit_2fa_kd_calibrate', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
@@ -689,7 +689,6 @@ class CTU_FIT_2FA_KD_Keystroke
             array(
                 'nonce' => $nonce,
                 'calibrate_url' => $calibrate_url,
-                'change_phrase_url' => $change_phrase_url,
                 'phrase' => $phrase,
                 'phrase_id' => $phrase_id,
                 'typoRatioTolerance' => self::MAX_TYPO_RATIO,
@@ -713,6 +712,18 @@ class CTU_FIT_2FA_KD_Keystroke
         return null;
     }
 
+    public static function median(array $values): float
+    {
+        sort($values);
+        $count = count($values);
+        $middle = intdiv($count, 2);
+
+        if ($count % 2) {
+            return $values[$middle];
+        } else {
+            return ($values[$middle - 1] + $values[$middle]) / 2;
+        }
+    }
     public static function standard_derivation(array $values)
     {
         $n = count($values);
@@ -783,15 +794,46 @@ class CTU_FIT_2FA_KD_Keystroke
         foreach ($sample_vector as $i => $sample_value) {
             $mean = $template_vector[$i]['mean'];
             $derivation   = $template_vector[$i]['derivation'];
+            if($derivation === 0.0){
+                $derivation = 1;
+            }
 
             if (!empty($mean) && !empty($derivation) && !empty($sample_value)) {
-                $distance += abs((float)$sample_value - (float)$mean);
-                if($derivation > 0.0){
-                    $distance /= (float)$derivation;
-                }
+
+                $distance += abs((float)$sample_value - (float)$mean)/(float)$derivation;
                 $total++;
             }
         }
         return $distance/$total;
     }
+
+    public static function get_threshold($profile_vectors) {
+        $results = [];
+
+        foreach ($profile_vectors as $index => $sample_vector) {
+
+            $others = array_filter($profile_vectors, function ($_row, $i) use ($index) {
+                return $i !== $index;
+            }, ARRAY_FILTER_USE_BOTH);
+
+            $others = array_values($others);
+
+            $results[$index] = self::matcher($sample_vector, $others);
+        }
+
+        sort($results);
+        $percentil = 0.9;
+
+        $index = (int) floor(self::PROFILE_CALIBRATION_SAMPLE_COUNT * $percentil);
+
+        return $results[$index];
+    }
+
+    public static function update_profile($user, $sample){
+        $profile = self::get_user_keystroke_profile($user);
+        array_shift($profile);
+        $profile[] = $sample;
+        self::store_user_keystroke_profile($user->ID, $profile);
+    }
+
 }

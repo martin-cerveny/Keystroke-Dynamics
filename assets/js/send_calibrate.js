@@ -17,6 +17,7 @@ function send_keystroke_data(profile){
         .then(result => {
 
             if (result.success){
+                sessionStorage.setItem('ctufit2fakd_profile_calibrated', 'Profile calibrated successfully!');
                 redirectBack();
             } else {
                 showMessage(result.message, 'error');
@@ -35,11 +36,10 @@ function redirectBack(){
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const inputField = document.getElementById("keystroke-input");
-    const clearButton = document.getElementById("clear-button");
-    const form = document.getElementById("form");
-    const exitButton = document.getElementById("exit-calibration-btn");
-    const progress = document.getElementById("progress");
+    const inputField = document.getElementById("ctufit2fakd-keystroke-input");
+    const clearButton = document.getElementById("ctufit2fakd-clear-button");
+    const form = document.getElementById("ctufit2fakd-form");
+    const progress = document.getElementById("ctufit2fakd-progress");
     let keyEvents = [];
     let profile = [];
     function clear() {
@@ -47,8 +47,6 @@ document.addEventListener("DOMContentLoaded", function () {
         keyEvents = [];
         inputField.focus();
     }
-
-    exitButton.addEventListener('click', redirectBack);
 
     clear();
 
@@ -91,7 +89,6 @@ document.addEventListener("DOMContentLoaded", function () {
             keyEvents[keyEvents.length-1].isComposing = e.isComposing;
             keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
         }
-        console.log(e.data);
     });
 
     inputField.addEventListener("compositionend", function (e){
@@ -110,7 +107,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const [typo, result] = editDistance(keys, target);
         const maxTypoRatio = parseFloat(variablesSendCalibrate.typoRatioTolerance);
         const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target));
-        console.log(typo);
         if(typo <= maxTypo){
             profile.push(result);
             hideMessage();
