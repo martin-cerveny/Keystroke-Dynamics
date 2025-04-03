@@ -11,7 +11,7 @@
 if (!defined('ABSPATH')) {
     exit;
 }
-require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
+require CTUFIT2FAKD_PLUGIN_DIR . 'templates/header.php';
 ?>
     <div class="ctufit2fakd ctufit2fakd-form-section">
         <div class="ctufit2fakd ctufit2fakd-message-area">
@@ -43,4 +43,4 @@ require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
     </div>
 
 <?php
-require CTU_FIT_2FA_PLUGIN_DIR . 'templates/footer.php';
+require CTUFIT2FAKD_PLUGIN_DIR . 'templates/footer.php';

@@ -19,19 +19,17 @@ document.addEventListener("DOMContentLoaded", function () {
             return payload;
 
         }, (responseData) => {
-            if (responseData && responseData.success) {
+            if (!responseData || responseData.success || !responseData.nonce) {
                 window.location.href = ctufit2fakd_variables.redirect;
                 return;
             }
-            if (responseData && 'nonce' in responseData) {
-                ctufit2fakd_variables.nonce = responseData.nonce;
-            }
-            if (responseData && 'message' in responseData) {
+
+            ctufit2fakd_variables.nonce = responseData.nonce;
+
+            if ('message' in responseData) {
                 const type = responseData.success ? 'success' : 'error';
                 showMessage(responseData.message, type);
             }
-
-
         }, () => {
         }, () => {
         });

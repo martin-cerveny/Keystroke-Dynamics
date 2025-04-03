@@ -13,9 +13,9 @@ if (!defined('ABSPATH')) {
     <h1>
         <?php esc_html_e( 'Two-Factor Authentication via Keystroke Dynamics', 'ctu-fit-2fa' ); ?>
     </h1>
-    <?php settings_errors('ctu_fit_2fa_kd_messages'); ?>
+    <?php settings_errors('ctufit2fakd_messages'); ?>
     <form method="post" action="">
-        <?php wp_nonce_field('ctu_fit_2fa_kd_settings_save', 'CTUFIT2FAKD_AuthManager', true, true); ?>
+        <?php wp_nonce_field('ctufit2fakd_settings_save', 'CTUFIT2FAKD_AuthManager', true, true); ?>
         <table class="ctufit2fakd ctufit2fakd-form-table">
             <tr>
                 <th scope="row">

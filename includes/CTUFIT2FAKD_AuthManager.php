@@ -3,7 +3,8 @@
 
 class CTUFIT2FAKD_AuthManager
 {
-    const USER_META_NONCE_KEY = 'ctufit2fakd_nonce';
+    const VERIFY_NONCE = 'ctufit2fakd_verify_nonce';
+    const CHANGE_VERIFICATION_METHOD_NONCE = 'ctufit2fakd_change_method_nonce';
 
     const LOGIN_NONCE_TTL = 10 * MINUTE_IN_SECONDS;
 
@@ -14,7 +15,8 @@ class CTUFIT2FAKD_AuthManager
     public static function uninstall()
     {
         $user_meta_keys = array(
-            self::USER_META_NONCE_KEY
+            self::VERIFY_NONCE,
+            self::CHANGE_VERIFICATION_METHOD_NONCE
         );
         foreach ($user_meta_keys as $meta_key) {
             delete_metadata('user', null, $meta_key, null, true);
@@ -38,7 +40,7 @@ class CTUFIT2FAKD_AuthManager
         return wp_hash($message, 'nonce');
     }
 
-    public static function create_nonce($user_id)
+    public static function create_nonce($user_id, $type = self::VERIFY_NONCE)
     {
         $user_login = CTUFIT2FAKD_Core::get_user_login($user_id);
         $nonce = array(
@@ -62,7 +64,7 @@ class CTUFIT2FAKD_AuthManager
                 'key' => $hashed_key,
             );
 
-            if (update_user_meta($user_id, self::USER_META_NONCE_KEY, $nonce_stored)) {
+            if (update_user_meta($user_id, $type, $nonce_stored)) {
                 return $nonce['key'];
             }
         }
@@ -70,10 +72,10 @@ class CTUFIT2FAKD_AuthManager
         return false;
     }
 
-    public static function verify_nonce($user_id, $nonce)
+    public static function verify_nonce($user_id, $nonce, $type = self::VERIFY_NONCE)
     {
 
-        $login_nonce = get_user_meta($user_id, self::USER_META_NONCE_KEY, true);
+        $login_nonce = get_user_meta($user_id, $type, true);
 
         if (!$login_nonce || empty($login_nonce['key']) || empty($login_nonce['expiration'])) {
             return false;
@@ -93,14 +95,14 @@ class CTUFIT2FAKD_AuthManager
         }
 
         // Require a fresh nonce if verification fails.
-        self::delete_nonce($user_id);
+        self::delete_nonce($user_id, $type);
 
         return false;
     }
 
-    public static function delete_nonce($user_id)
+    public static function delete_nonce($user_id, $type = self::VERIFY_NONCE)
     {
-        return delete_user_meta($user_id, self::USER_META_NONCE_KEY);
+        return delete_user_meta($user_id, $type);
     }
 
     public static function log_user_in($user_id, $remember_me = false)
@@ -138,7 +140,7 @@ class CTUFIT2FAKD_AuthManager
     }
 
     public static function is_user_api_login_enabled( $user_id ) {
-        return (bool) apply_filters( 'ctu_fit_2fa_kd_user_api_login_enable', false, $user_id );
+        return (bool) apply_filters( 'ctufit2fakd_user_api_login_enable', false, $user_id );
     }
 
     public static function filter_authenticate_block_cookies( $user ) {

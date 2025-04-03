@@ -2,7 +2,7 @@
 
 class CTUFIT2FAKD_Core
 {
-    const ENABLED_2FA = 'CTU_FIT_2FA_KD_ENABLED_2FA';
+    const ENABLED_2FA = 'CTUFIT2FAKD_ENABLED_2FA';
 
     const NONCE = 'nonce';
 
@@ -84,14 +84,14 @@ class CTUFIT2FAKD_Core
 
         // Check if the form was submitted
         if (isset($_POST['submit'])) {
-            check_admin_referer('ctu_fit_2fa_kd_settings_save', 'CTUFIT2FAKD_AuthManager');
+            check_admin_referer('ctufit2fakd_settings_save', 'CTUFIT2FAKD_AuthManager');
             $option_value = isset($_POST['enable']) ? 1 : 0;
             update_user_meta($user_id, self::ENABLED_2FA, $option_value);
 
             // Add a success message to be displayed in the settings page
             add_settings_error(
-                'ctu_fit_2fa_kd_messages',
-                'ctu_fit_2fa_kd_updated',
+                'ctufit2fakd_messages',
+                'ctufit2fakd_updated',
                 __('Settings saved.', 'ctu-fit-2fa'),
                 'updated'
             );
@@ -99,15 +99,15 @@ class CTUFIT2FAKD_Core
             // Warn the user if their keystroke profile is not yet calibrated
             if (!CTUFIT2FAKD_Keystroke::is_keystroke_profile_calibrated($user_id)) {
                 add_settings_error(
-                    'ctu_fit_2fa_kd_messages',
-                    'ctu_fit_2fa_kd_message_warning',
+                    'ctufit2fakd_messages',
+                    'ctufit2fakd_message_warning',
                     __('Warning: Your typing profile is not calibrated.', 'ctu-fit-2fa'),
                     'warning'
                 );
             }
         }
         $enabled = self::is_user_using_two_factor($user_id);
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/settings.php';
+        require CTUFIT2FAKD_PLUGIN_DIR . 'templates/settings.php';
     }
 
     public static function is_user_using_two_factor($user_id)
@@ -124,11 +124,6 @@ class CTUFIT2FAKD_Core
         CTUFIT2FAKD_AuthManager::destroy_current_session_for_user($user_id);
         wp_clear_auth_cookie();
 
-        $nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id);
-        if (!$nonce) {
-            wp_die(esc_html__('Failed to create a login nonce.', 'ctu_fit_2fa_kd'));
-        }
-
         $redirect_url = $_REQUEST['redirect_to'] ?? admin_url();
         $remember_me = !empty($_REQUEST['rememberme']) ? self::REMEMBER_ME_VALUE : false;
         $interim_login = isset($_REQUEST['interim-login']);
@@ -140,7 +135,7 @@ class CTUFIT2FAKD_Core
             ? self::KEYSTROKE_DYNAMICS_METHOD
             : self::EMAIL_METHOD;
 
-        self::output_2fa_form($method, $user_id, $nonce, $redirect_url, $interim_login, $remember_me);
+        self::output_2fa_form($method, $user_id, $redirect_url, $interim_login, $remember_me);
 
         exit;
     }
@@ -152,25 +147,34 @@ class CTUFIT2FAKD_Core
         ], wp_login_url());
     }
 
-    public static function output_2fa_form($method, $user_id, $nonce, $redirect_url, $interim_login, $remember_me)
+    public static function output_2fa_form($method, $user_id, $redirect_url, $interim_login, $remember_me)
     {
         $keystroke_profile_available = CTUFIT2FAKD_Keystroke::is_keystroke_profile_calibrated($user_id);
 
+        $change_method_nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id, CTUFIT2FAKD_AuthManager::CHANGE_VERIFICATION_METHOD_NONCE);
+        if (!$change_method_nonce) {
+            wp_die(esc_html__('Something went wrong.', 'ctufit2fa'));
+        }
+
         $use_keystroke_dynamics_method_url = $keystroke_profile_available
-            ? self::use_keystroke_dynamics_method_url($user_id, $nonce, $interim_login, $remember_me)
+            ? self::use_keystroke_dynamics_method_url($user_id, $change_method_nonce, $interim_login, $remember_me)
             : null;
 
-        $use_email_method_url = self::use_email_method_url($user_id, $nonce, $interim_login, $remember_me);
+        $use_email_method_url = self::use_email_method_url($user_id, $change_method_nonce, $interim_login, $remember_me);
 
+        $verify_nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id, CTUFIT2FAKD_AuthManager::VERIFY_NONCE);
+        if (!$verify_nonce) {
+            wp_die(esc_html__('Something went wrong.', 'ctufit2fakd'));
+        }
         switch ($method) {
             case self::EMAIL_METHOD:
-                CTUFIT2FAKD_Email::output_verify_page($user_id, $use_keystroke_dynamics_method_url, $nonce, $interim_login, $remember_me);
+                CTUFIT2FAKD_Email::output_verify_page($user_id, $use_keystroke_dynamics_method_url, $verify_nonce, $interim_login, $remember_me);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
                 if (!$keystroke_profile_available) {
                     wp_die(esc_html__('Your keystroke dynamics profile is not calibrated.', 'ctu-fit-2fa'));
                 }
-                CTUFIT2FAKD_Keystroke::output_verify_page($user_id, $use_email_method_url, $nonce, $redirect_url, $interim_login, $remember_me);
+                CTUFIT2FAKD_Keystroke::output_verify_page($user_id, $use_email_method_url, $verify_nonce, $redirect_url, $interim_login, $remember_me);
                 break;
             default:
                 wp_die(esc_html__('Unsupported 2FA method.', 'ctu-fit-2fa'));
@@ -232,19 +236,18 @@ class CTUFIT2FAKD_Core
         $user = get_user_by('login', $user_login);
         $user_id = $user->ID;
 
-        $verified = CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce);
+        $verified = CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce, CTUFIT2FAKD_AuthManager::CHANGE_VERIFICATION_METHOD_NONCE);
         if (!$verified) {
+            CTUFIT2FAKD_AuthManager::delete_nonce($user_id, CTUFIT2FAKD_AuthManager::CHANGE_VERIFICATION_METHOD_NONCE);
             wp_safe_redirect(home_url('wp-login.php'));
             return;
         }
-
-        $nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id);
 
         if ($interim_login) {
             $redirect_url = self::interim_success_url();
         }
 
-        self::output_2fa_form($method, $user->ID, $nonce, $redirect_url, $interim_login, $remember_me);
+        self::output_2fa_form($method, $user_id, $redirect_url, $interim_login, $remember_me);
         exit;
     }
 
@@ -253,7 +256,7 @@ class CTUFIT2FAKD_Core
         $interim_login = true;
         $interim_login_success = true;
         $title = 'Successful 2FA Login';
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/interim_success.php';
+        require CTUFIT2FAKD_PLUGIN_DIR . 'templates/interim_success.php';
         exit;
     }
 

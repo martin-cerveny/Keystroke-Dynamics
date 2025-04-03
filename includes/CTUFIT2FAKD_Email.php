@@ -4,7 +4,7 @@ class CTUFIT2FAKD_Email
 {
     const CODE_LENGTH = 6;
 
-    const DATABASE_CODE_KEY = 'ctu_fit_2fa_kd_email_code';
+    const DATABASE_CODE_KEY = 'ctufit2fakd_email_code';
 
     public static function uninstall()
     {
@@ -43,10 +43,10 @@ class CTUFIT2FAKD_Email
         $user_login = $user->user_login;
         $interim_login_success = false;
 
-        wp_enqueue_style('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
-        wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_kd_requests', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/requests.js', array('ctu_fit_2fa_kd_messages'), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/email.js', array('ctu_fit_2fa_kd_messages', 'ctu_fit_2fa_kd_requests'), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_style('ctufit2fakd_email_form', CTUFIT2FAKD_PLUGIN_URL . 'assets/css/styles.css', array(), CTUFIT2FAKD_PLUGIN_VERSION);
+        wp_enqueue_script('ctufit2fakd_messages', CTUFIT2FAKD_PLUGIN_URL . 'assets/js/messages.js', array(), CTUFIT2FAKD_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctufit2fakd_requests', CTUFIT2FAKD_PLUGIN_URL . 'assets/js/requests.js', array('ctufit2fakd_messages'), CTUFIT2FAKD_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctufit2fakd_email_form', CTUFIT2FAKD_PLUGIN_URL . 'assets/js/email.js', array('ctufit2fakd_messages', 'ctufit2fakd_requests'), CTUFIT2FAKD_PLUGIN_VERSION, true);
         $variables = array(
             'user_login' => $user_login,
             'nonce' => $nonce,
@@ -58,9 +58,9 @@ class CTUFIT2FAKD_Email
         if($remember_me){
             $variables['remember_me'] = $remember_me;
         }
-        wp_localize_script('ctu_fit_2fa_email_form', 'ctufit2fakd_variables', $variables);
+        wp_localize_script('ctufit2fakd_email_form', 'ctufit2fakd_variables', $variables);
 
-        require CTU_FIT_2FA_PLUGIN_DIR . 'templates/verify_email_code.php';
+        require CTUFIT2FAKD_PLUGIN_DIR . 'templates/verify_email_code.php';
     }
 
     public static function register_verify_route()
