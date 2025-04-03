@@ -33,7 +33,7 @@ require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
                 </button>
             </div>
             <?php if ($use_keystroke_dynamics_url) : ?>
-                <div class="ctufit2fakd ctufit2fakd-link">
+                <div id="ctufit2fakd-change-method-link" class="ctufit2fakd ctufit2fakd-link">
                     <a href="<?php echo esc_url($use_keystroke_dynamics_url); ?>">
                         <?php esc_html_e('Use keystroke dynamics instead', 'ctu-fit-2fa'); ?>
                     </a>

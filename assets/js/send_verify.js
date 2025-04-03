@@ -9,11 +9,19 @@ document.addEventListener("DOMContentLoaded", function () {
         keyEvents: []
     };
     function send_keystroke_data(keys) {
-        requestQueue.post(ctufit2fakd_variables.verify_url, () => ({
-            user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce, keys: keys
-        }), (responseData) => {
+        requestQueue.post(ctufit2fakd_variables.verify_url, () => {
+            const payload = {
+                user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce, keys: keys
+            }
+            if(ctufit2fakd_variables.remember_me){
+                payload['remember_me'] = ctufit2fakd_variables.remember_me
+            }
+            return payload;
+
+        }, (responseData) => {
             if (responseData && responseData.success) {
                 window.location.href = ctufit2fakd_variables.redirect;
+                return;
             }
             if (responseData && 'nonce' in responseData) {
                 ctufit2fakd_variables.nonce = responseData.nonce;
@@ -22,6 +30,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 const type = responseData.success ? 'success' : 'error';
                 showMessage(responseData.message, type);
             }
+
+
         }, () => {
         }, () => {
         });
@@ -39,15 +49,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
-        console.log("here");
         const submitTime = performance.now();
 
-        const target = variablesSendVerify.phrase;
+        const target = ctufit2fakd_variables.phrase;
         const keys = extractKeystrokeFeatures(state.keyEvents, submitTime);
         const [typo, result] = editDistance(keys, target);
-        console.log(result);
-        console.log(typo);
-        const maxTypoRatio = parseFloat(variablesSendVerify.typoRatioTolerance);
+        const maxTypoRatio = parseFloat(ctufit2fakd_variables.typoRatioTolerance);
         const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target.length));
         if (typo <= maxTypo) {
             send_keystroke_data(result);

@@ -45,7 +45,7 @@ require CTU_FIT_2FA_PLUGIN_DIR . 'templates/header.php';
             </button>
         </div>
         <div class="ctufit2fakd ctufit2fakd-link">
-            <a href="<?php echo esc_url($use_email_url); ?>">
+            <a id="ctufit2fakd-change_method_link" href="<?php echo esc_url($use_email_url); ?>">
                 <?php esc_html_e('Use email instead', 'ctu-fit-2fa'); ?>
             </a>
         </div>

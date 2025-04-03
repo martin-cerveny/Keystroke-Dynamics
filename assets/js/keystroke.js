@@ -181,7 +181,6 @@ function editDistance(source, originalPhrase, locale = undefined) {
         index = getPositionAfterAction(index.s, index.t, currentAction);
         currentAction = newAction;
     }
-    console.log(noTypoScore(target.length) - totalScore);
     return [noTypoScore(target.length) - totalScore, result];
 }
 
@@ -315,7 +314,6 @@ function registerKeystrokeCapture(inputField, state) {
             // If the character is not part of a composition (e.g. a plain "a"), it's considered printable.
             // Otherwise, we can't yet determine if the composition has finished — this will be updated in the `compositionend` event.
             state.keyEvents[state.keyEvents.length - 1].isPrintable = !e.isComposing;
-            console.log(e.data);
         }
     });
 
