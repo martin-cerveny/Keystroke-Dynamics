@@ -1,81 +1,37 @@
-function send_keystroke_data(keys){
-    const data = {
-        user_login: variablesSendVerify.user_login,
-        nonce: variablesSendVerify.nonce,
-        keys: keys
-    };
-
-
-    fetch(variablesSendVerify.verify_url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-    })
-        .then(response => response.json())
-        .then(result => {
-
-            if (result.success){
-                window.location.replace(variablesSendVerify.redirect);
-            } else {
-                showMessage(result.message, 'error');
-                variablesSendVerify.nonce = result.nonce
-            }
-
-
-        })
-        .catch(error => {
-            showMessage("Could not send the data.")
-        });
-}
-
-
-
 document.addEventListener("DOMContentLoaded", function () {
+    const requestQueue = new RequestQueue();
+    const queue = new RequestQueue();
     const inputField = document.getElementById("ctufit2fakd-keystroke-input");
     const clearButton = document.getElementById("ctufit2fakd-clear-button");
     const form = document.getElementById("ctufit2fakd-form");
 
-    let keyEvents = [];
-
-    inputField.addEventListener("keydown", function (e) {
-        keyEvents.push({
-            type: "down",
-            code: e.code,
-            key: null,
-            isPrintable: false,
-            isComposing: true,
-            time: e.timeStamp,
+    let state = {
+        keyEvents: []
+    };
+    function send_keystroke_data(keys) {
+        requestQueue.post(ctufit2fakd_variables.verify_url, () => ({
+            user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce, keys: keys
+        }), (responseData) => {
+            if (responseData && responseData.success) {
+                window.location.href = ctufit2fakd_variables.redirect;
+            }
+            if (responseData && 'nonce' in responseData) {
+                ctufit2fakd_variables.nonce = responseData.nonce;
+            }
+            if (responseData && 'message' in responseData) {
+                const type = responseData.success ? 'success' : 'error';
+                showMessage(responseData.message, type);
+            }
+        }, () => {
+        }, () => {
         });
-    });
+    }
 
-    inputField.addEventListener("keyup", function (e) {
-        keyEvents.push({
-            type: "up",
-            code: e.code,
-            time: e.timeStamp,
-        });
-    });
-
-    inputField.addEventListener("beforeinput", function (e){
-        if(keyEvents.length > 0){
-            keyEvents[keyEvents.length-1].key = e.data;
-            keyEvents[keyEvents.length-1].isComposing = e.isComposing;
-            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
-        }
-    });
-
-    inputField.addEventListener("compositionend", function (e){
-        if(keyEvents.length > 0){
-            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
-        }
-    })
-
+    registerKeystrokeCapture(inputField, state);
 
     function reset() {
         inputField.value = "";
-        keyEvents = [];
+        state.keyEvents = [];
         inputField.focus();
     }
 
@@ -83,14 +39,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
+        console.log("here");
         const submitTime = performance.now();
 
         const target = variablesSendVerify.phrase;
-        const keys = keyEventsToVectors(keyEvents, submitTime);
+        const keys = extractKeystrokeFeatures(state.keyEvents, submitTime);
         const [typo, result] = editDistance(keys, target);
+        console.log(result);
+        console.log(typo);
         const maxTypoRatio = parseFloat(variablesSendVerify.typoRatioTolerance);
-        const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target));
-        if(typo <= maxTypo){
+        const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target.length));
+        if (typo <= maxTypo) {
             send_keystroke_data(result);
         } else {
             showMessage("Your input contains too many typos. Please try again.")

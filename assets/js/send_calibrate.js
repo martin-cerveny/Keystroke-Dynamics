@@ -1,50 +1,50 @@
-function send_keystroke_data(profile){
-    const data = {
-        profile: profile,
-        phrase_id: variablesSendCalibrate.phrase_id
-    };
+function redirectBack(){
+    window.location.href = ctufit2fakd_variables.select_phrase_url;
+}
 
+document.addEventListener("DOMContentLoaded", function () {
+    const requestQueue = new RequestQueue();
 
-    fetch(variablesSendCalibrate.calibrate_url, {
-        method: "POST",
-        headers: {
-            'X-WP-Nonce': variablesSendCalibrate.nonce,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-    })
-        .then(response => response.json())
-        .then(result => {
-
-            if (result.success){
+    function sendKeystrokeData() {
+        requestQueue.post(ctufit2fakd_variables.calibrate_url, () => ({
+            profile: state.profile,
+            phrase_id: ctufit2fakd_variables.phrase_id
+        }), (responseData) => {
+            if (responseData && responseData.success) {
                 sessionStorage.setItem('ctufit2fakd_profile_calibrated', 'Profile calibrated successfully!');
                 redirectBack();
             } else {
                 showMessage(result.message, 'error');
             }
+        }, () => {
+            inputField.disabled = true;
+            clearButton.disabled = true;
+            submitButton.disabled = true;
 
-
-        })
-        .catch(() => {
-            showMessage("Could not send the data.")
-        });
-}
-
-function redirectBack(){
-    window.location.href = variablesSendCalibrate.select_phrase_url;
-}
-
-document.addEventListener("DOMContentLoaded", function () {
+        }, () => {
+            inputField.disabled = false;
+            clearButton.disabled = false;
+            submitButton.disabled = false;
+            reset();
+        }, ctufit2fakd_variables.nonce);
+    }
 
     const inputField = document.getElementById("ctufit2fakd-keystroke-input");
     const clearButton = document.getElementById("ctufit2fakd-clear-button");
+    const submitButton = document.getElementById("ctufit2fakd-submit-button");
     const form = document.getElementById("ctufit2fakd-form");
     const progress = document.getElementById("ctufit2fakd-progress");
-    let keyEvents = [];
-    let profile = [];
+
+    let state = {
+        keyEvents: [],
+        profile: []
+    }
+
+    registerKeystrokeCapture(inputField, state);
+
     function clear() {
         inputField.value = "";
-        keyEvents = [];
+        state.keyEvents = [];
         inputField.focus();
     }
 
@@ -52,68 +52,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function reset(){
         clear();
-        profile = [];
+        state.profile = [];
         updateSampleNumber();
     }
 
     function updateSampleNumber(){
-        progress.innerText = `${profile.length + 1} / ${variablesSendCalibrate.sampleCount}`;
+        progress.innerText = `${state.profile.length + 1} / ${ctufit2fakd_variables.sampleCount}`;
 
     }
+
     updateSampleNumber();
-
-
-
-    inputField.addEventListener("keydown", function (e) {
-        keyEvents.push({
-            type: "down",
-            code: e.code,
-            key: null,
-            isPrintable: false,
-            isComposing: true,
-            time: e.timeStamp,
-        });
-    });
-
-    inputField.addEventListener("keyup", function (e) {
-        keyEvents.push({
-            type: "up",
-            code: e.code,
-            time: e.timeStamp,
-        });
-    });
-
-    inputField.addEventListener("beforeinput", function (e){
-        if(keyEvents.length > 0){
-            keyEvents[keyEvents.length-1].key = e.data;
-            keyEvents[keyEvents.length-1].isComposing = e.isComposing;
-            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
-        }
-    });
-
-    inputField.addEventListener("compositionend", function (e){
-        if(keyEvents.length > 0){
-            keyEvents[keyEvents.length-1].isPrintable = !e.isComposing;
-        }
-    })
-
 
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
         const submitTime = performance.now();
-        const target = variablesSendCalibrate.phrase;
-        const keys = keyEventsToVectors(keyEvents, submitTime);
+        const target = ctufit2fakd_variables.phrase;
+        const keys = extractKeystrokeFeatures(state.keyEvents, submitTime);
         const [typo, result] = editDistance(keys, target);
-        const maxTypoRatio = parseFloat(variablesSendCalibrate.typoRatioTolerance);
-        const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target));
+        const maxTypoRatio = parseFloat(ctufit2fakd_variables.typoRatioTolerance);
+        const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target.length));
         if(typo <= maxTypo){
-            profile.push(result);
+            state.profile.push(result);
             hideMessage();
             updateSampleNumber();
-            if(profile.length >= variablesSendCalibrate.sampleCount){
-                send_keystroke_data(profile);
-                reset();
+            if(state.profile.length >= ctufit2fakd_variables.sampleCount){
+                sendKeystrokeData();
             }
         } else {
             showMessage("Your input contains too many typos. Please try again.")
@@ -125,13 +89,10 @@ document.addEventListener("DOMContentLoaded", function () {
     clearButton.addEventListener("click", clear);
 
     window.addEventListener('beforeunload', function (e) {
-       if(profile.length > 0) {
+       if(state.profile.length > 0 && state.profile.length < ctufit2fakd_variables.sampleCount) {
            e.preventDefault();
            e.returnValue = '';
        }
     });
 
 });
-
-
-

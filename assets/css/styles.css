@@ -4,8 +4,10 @@
     --ctufit2fakd-color-primary-hover: #135e96;
     --ctufit2fakd-color-secondary: #e5e7eb;
     --ctufit2fakd-color-secondary-hover: #d1d5db;
+    --ctufit2fakd-color-disabled: #eae9e9;
     --ctufit2fakd-color-on-primary: #ffffff;
     --ctufit2fakd-color-on-secondary: #000000;
+    --ctufit2fakd-color-on-disabled: #afafaf;
 
     /* === Background Colors === */
     --ctufit2fakd-color-background: #f0f0f1;
@@ -159,12 +161,10 @@ body.ctufit2fakd {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
     transition: transform 0.2s ease;
 }
 
-.ctufit2fakd-icon-button:hover .icon {
+.ctufit2fakd-icon-button:hover{
     transform: rotate(90deg);
     color: var(--ctufit2fakd-color-primary-hover);
 }
@@ -184,6 +184,10 @@ body.ctufit2fakd {
     border-radius: var(--ctufit2fakd-radius);
     width: 100%;
     background: var(--ctufit2fakd-color-container);
+}
+
+.ctufit2fakd-code-input:disabled {
+    cursor: wait;
 }
 
 .ctufit2fakd-code-input:focus {
@@ -228,10 +232,15 @@ body.ctufit2fakd {
 .ctufit2fakd-primary-button {
     background: var(--ctufit2fakd-color-primary);
     color: var(--ctufit2fakd-color-on-primary);
-
 }
 
-.ctufit2fakd-primary-button:hover {
+.ctufit2fakd-primary-button:disabled {
+    background: var(--ctufit2fakd-color-disabled);
+    color: var(--ctufit2fakd-color-on-disabled);
+    cursor: wait;
+}
+
+.ctufit2fakd-primary-button:not(:disabled):hover {
     background: var(--ctufit2fakd-color-primary-hover);
 }
 
@@ -240,7 +249,13 @@ body.ctufit2fakd {
     color: var(--ctufit2fakd-color-on-secondary);
 }
 
-.ctufit2fakd-secondary-button:hover {
+.ctufit2fakd-secondary-button:disabled {
+    background: var(--ctufit2fakd-color-disabled);
+    color: var(--ctufit2fakd-color-on-disabled);
+    cursor: wait;
+}
+
+.ctufit2fakd-secondary-button:not(:disabled):hover {
     background: var(--ctufit2fakd-color-secondary-hover);
 }
 

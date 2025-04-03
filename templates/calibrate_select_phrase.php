@@ -18,7 +18,6 @@ if (!defined('ABSPATH')) {
                 <div id="ctufit2fakd-form-popup-message" class="ctufit2fakd ctufit2fakd-form-popup-message"></div>
             </div>
             <form id="ctufit2fakd-form" class="ctufit2fakd ctufit2fakd-form" action="javascript:void(0)"> <!-- sent by JavaScript -->
-                <!-- sent by JavaScript -->
                 <div id="ctufit2fakd-select-language" class="ctufit2fakd ctufit2fakd-select-language">
                     <label for="language">
                         <?php esc_html_e('Select a phrase', 'ctu-fit-2fa'); ?>

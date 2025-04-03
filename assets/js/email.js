@@ -1,75 +1,13 @@
-function submitCode(code) {
-
-    hideMessage();
-    const payload = {
-        user_login: variables.user_login,
-        nonce: variables.nonce,
-        code: code,
-    };
-
-    fetch(variables.verify_url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-    })
-        .then(response => response.json())
-        .then(result => {
-            if (result.success) {
-                window.location.href = variables.redirect_url;
-            } else {
-                showMessage(result.message);
-                variables.nonce = result.nonce
-            }
-        })
-        .catch(error => {
-            showMessage("Something went wrong.");
-        });
-}
-
-
-function resendCode() {
-
-    hideMessage();
-
-    const payload = {
-        user_login: variables.user_login,
-        nonce: variables.nonce,
-    };
-
-    showMessage("Sending ...", 'processing');
-
-    fetch(variables.resend_url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-    })
-        .then(response => response.json())
-        .then(result => {
-            showMessage(result.message, 'success');
-
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            showMessage("Something went wrong.");
-        });
-}
-
-
 document.addEventListener("DOMContentLoaded", function () {
+    const requestQueue = new RequestQueue();
     const form = document.getElementById("ctufit2fakd-form");
-    const input = document.getElementById("ctufit2fakd-code-input");
-    const resendBtn = document.getElementById("ctufit2fakd-resend-button");
-    input.focus();
+    const codeInput = document.getElementById("ctufit2fakd-code-input");
+    const resendButton = document.getElementById("ctufit2fakd-resend-button");
+
     resendCode();
 
-
-    resendBtn.addEventListener("click", function () {
+    resendButton.addEventListener("click", function () {
         resendCode();
-        input.focus();
     });
 
     form.addEventListener("submit", function (e) {
@@ -77,14 +15,61 @@ document.addEventListener("DOMContentLoaded", function () {
         submitCode();
     });
 
-    input.addEventListener('input', () => {
-        const requiredLength = parseInt(variables.code_length);
-        if (input.value.length === requiredLength) {
-            const code = input.value.trim().toUpperCase();
+    codeInput.addEventListener('input', function () {
+        const requiredLength = parseInt(ctufit2fakd_variables.code_length);
+        if (codeInput.value.length === requiredLength) {
+            const code = codeInput.value.toUpperCase();
             submitCode(code);
-            input.value = "";
         }
     });
 
+    function submitCode(code) {
+        requestQueue.post(ctufit2fakd_variables.verify_url, () => ({
+            user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce, code: code
+        }), (responseData) => {
+            if (responseData && responseData.success) {
+                window.location.href = ctufit2fakd_variables.redirect;
+            }
+            if (responseData && 'nonce' in responseData) {
+                ctufit2fakd_variables.nonce = responseData.nonce;
+            }
+            if (responseData && 'message' in responseData) {
+                const type = responseData.success ? 'success' : 'error';
+                showMessage(responseData.message, type);
+            }
+        }, () => {
+            showMessage('Sending...', 'processing');
+            console.log("here");
+            resendButton.disabled = true;
+            codeInput.disabled = true;
+        }, () => {
+            codeInput.value = "";
+            resendButton.disabled = false;
+            codeInput.disabled = false;
+            codeInput.focus();
+        });
+    }
 
+    function resendCode() {
+        requestQueue.post(variables.resend_url, () => ({
+            user_login: variables.user_login, nonce: variables.nonce
+        }), (responseData) => {
+            if (responseData && 'nonce' in responseData) {
+                variables.nonce = responseData.nonce;
+            }
+            if (responseData && 'message' in responseData) {
+                const type = responseData.success ? 'success' : 'error';
+                showMessage(responseData.message, type);
+            }
+        }, () => {
+            showMessage('Sending...', 'processing');
+            console.log("here");
+            resendButton.disabled = true;
+            codeInput.disabled = true;
+        }, () => {
+            resendButton.disabled = false;
+            codeInput.disabled = false;
+            codeInput.focus();
+        },);
+    }
 });

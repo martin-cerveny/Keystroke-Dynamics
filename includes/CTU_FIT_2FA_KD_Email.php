@@ -44,8 +44,9 @@ class CTU_FIT_2FA_KD_Email
 
         wp_enqueue_style('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/css/styles.css', array(), CTU_FIT_2FA_PLUGIN_VERSION);
         wp_enqueue_script('ctu_fit_2fa_kd_messages', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/messages.js', array(), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_enqueue_script('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/email.js', array('ctu_fit_2fa_kd_messages'), CTU_FIT_2FA_PLUGIN_VERSION, true);
-        wp_localize_script('ctu_fit_2fa_email_form', 'variables', array(
+        wp_enqueue_script('ctu_fit_2fa_kd_requests', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/requests.js', array('ctu_fit_2fa_kd_messages'), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_enqueue_script('ctu_fit_2fa_email_form', CTU_FIT_2FA_PLUGIN_URL . 'assets/js/email.js', array('ctu_fit_2fa_kd_messages', 'ctu_fit_2fa_kd_requests'), CTU_FIT_2FA_PLUGIN_VERSION, true);
+        wp_localize_script('ctu_fit_2fa_email_form', 'ctufit2fakd_variables', array(
             'user_login' => $user_login,
             'nonce' => $nonce,
             'code_length' => 6,
@@ -93,8 +94,15 @@ class CTU_FIT_2FA_KD_Email
         $user_login = $request->get_param('user_login');
         $nonce = $request->get_param('nonce');
         $code = $request->get_param('code');
+        $user = get_user_by('login', $user_login);
 
-        // check nonce
+        if (!CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce)) {
+            CTU_FIT_2FA_KD_Security::delete_nonce($user);
+            return rest_ensure_response(array(
+                'success' => false,
+                'message' => __("Something went wrong. Please repeat the login process.", 'ctu-fit-2fa')
+            ));
+        }
 
         $user = get_user_by('login', $user_login);
         if(self::verify_code($user, $code)){
@@ -108,9 +116,12 @@ class CTU_FIT_2FA_KD_Email
                 ? __('Code expired.', 'ctu-fit-2fa')
                 : __('Invalid code.', 'ctu-fit-2fa');
 
+
+            $new_nonce = CTU_FIT_2FA_KD_Security::create_nonce($user);
+
             return rest_ensure_response(array(
                 'success' => false,
-                'nonce' => $nonce,
+                'nonce' => $new_nonce,
                 'message' => $message
             ));
 
@@ -145,16 +156,24 @@ class CTU_FIT_2FA_KD_Email
     public static function resend_email_request(WP_REST_Request $request)
     {
         $user_login = $request->get_param('user_login');
-        $nonce = $request->get_param('nonce');
-        // check nonce
-        // todo
         $user = get_user_by('login', $user_login);
+        $nonce = $request->get_param('nonce');
+
+        if (!CTU_FIT_2FA_KD_Security::verify_nonce($user, $nonce)) {
+            CTU_FIT_2FA_KD_Security::delete_nonce($user);
+            return rest_ensure_response(array(
+                'success' => false,
+                'message' => __("Something went wrong. Please repeat the login process.", 'ctu-fit-2fa')
+            ));
+        }
+
+        $new_nonce = CTU_FIT_2FA_KD_Security::create_nonce($user);
 
         self::generate_code_and_send_email($user);
 
         return rest_ensure_response(array(
             'success' => true,
-            'nonce' => $nonce,
+            'nonce' => $new_nonce,
             'message' => __('Email sent.', 'ctu-fit-2fa')
         ));
     }
