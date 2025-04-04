@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 ?>
 <div class="ctufit2fakd ctufit2fakd-wrap">
     <h1>
-        <?php esc_html_e( 'Two-Factor Authentication via Keystroke Dynamics', 'ctu-fit-2fa' ); ?>
+        <?php esc_html_e( 'Two-Factor Authentication via Keystroke Dynamics', 'ctufit2fakd' ); ?>
     </h1>
     <?php settings_errors('ctufit2fakd_messages'); ?>
     <form method="post" action="">
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
         <table class="ctufit2fakd ctufit2fakd-form-table">
             <tr>
                 <th scope="row">
-                    <?php esc_html_e('Enable', 'ctu-fit-2fa'); ?>
+                    <?php esc_html_e('Enable', 'ctufit2fakd'); ?>
                 </th>
                 <td>
                     <input type="checkbox" name="enable" value="1" <?php checked(1, $enabled); ?> />

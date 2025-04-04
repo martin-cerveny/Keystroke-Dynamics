@@ -34,12 +34,12 @@ document.addEventListener("DOMContentLoaded", function () {
             url.searchParams.set("phrase", phraseID);
             window.location.href = url.toString();
         } else {
-            showMessage("You must select a phrase.");
+            showMessage(ctufit2fakdVariables.selectPhraseMessage);
         }
     })
 
     function sendChangePhrase() {
-        requestQueue.post(ctufit2fakd_variables.change_phrase_url, () => {
+        requestQueue.post(ctufit2fakdVariables.changePhraseUrl, () => {
             const payload = {language_code: selectedLanguage};
             if (phraseID) {
                 payload["old_phrase_id"] = phraseID;
@@ -47,14 +47,24 @@ document.addEventListener("DOMContentLoaded", function () {
             return payload;
 
         }, (responseData) => {
-            if (responseData && responseData.success && responseData.phrase_id && responseData.phrase_text) {
+            if(!responseData || !('success' in responseData) || !responseData.success || !responseData.phrase_id || !responseData.phrase_text) {
+                phraseID = undefined;
+                phraseText = "";
+            } else {
                 phraseID = responseData.phrase_id;
                 phraseText = responseData.phrase_text;
-                phraseElement.innerText = phraseText;
             }
+            phraseElement.innerText = phraseText;
+
+            if ('message' in responseData) {
+                const type = responseData.success ? 'success' : 'error';
+                showMessage(responseData.message, type);
+            }
+
         }, () => {
+            hideMessage();
         }, () => {
-        }, ctufit2fakd_variables.nonce);
+        }, ctufit2fakdVariables.nonce);
     }
 
 });

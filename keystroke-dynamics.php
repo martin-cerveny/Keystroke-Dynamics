@@ -2,7 +2,7 @@
 //todo header
 /*
  * Plugin Name: 2FA via Keystroke Dynamics
- * Text Domain: ctu-fit-2fa
+ * Text Domain: ctufit2fakd
  * Domain Path: /languages
  */
 
@@ -12,9 +12,15 @@ define( 'CTUFIT2FAKD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 define('CTUFIT2FAKD_PLUGIN_VERSION', '1.0');
 
-add_action('plugins_loaded', function () {
-    load_plugin_textdomain('ctu-fit-2fa', false, dirname(plugin_basename(__FILE__)) . '/languages');
-});
+function ctufit2fakd_load_textdomain() {
+    load_plugin_textdomain(
+        'ctufit2fakd',
+        false,
+        dirname(plugin_basename(__FILE__)) . '/languages'
+    );
+}
+add_action('plugins_loaded', 'ctufit2fakd_load_textdomain');
+
 
 require_once CTUFIT2FAKD_PLUGIN_DIR . 'includes/CTUFIT2FAKD_AuthManager.php';
 
@@ -32,4 +38,3 @@ CTUFIT2FAKD_Email::add_hooks();
 
 register_activation_hook(__FILE__, [CTUFIT2FAKD_Core::class, 'activate']);
 register_uninstall_hook( __FILE__, array( CTUFIT2FAKD_Core::class, 'uninstall' ));
-

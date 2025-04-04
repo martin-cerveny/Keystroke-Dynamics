@@ -1,16 +1,41 @@
 <?php
 
+/**
+ * Core class for CTU FIT 2FA plugin.
+ * Handles plugin initialization, 2FA logic flow, admin UI, and switching between verification methods.
+ */
 class CTUFIT2FAKD_Core
 {
+    /**
+     * User meta key for enabling 2FA.
+     */
     const ENABLED_2FA = 'CTUFIT2FAKD_ENABLED_2FA';
 
-    const NONCE = 'nonce';
-
+    /**
+     * Identifier for email-based 2FA method.
+     */
     const EMAIL_METHOD = 'email';
 
+    /**
+     * Identifier for keystroke dynamics 2FA method.
+     */
     const KEYSTROKE_DYNAMICS_METHOD = 'keystroke';
 
+    /**
+     * Value used to persist "remember me" logins.
+     */
     const REMEMBER_ME_VALUE = 'forever';
+
+    /**
+     * Namespace for all plugin REST API routes.
+     */
+    const REST_API_ROUTE_NAMESPACE = 'ctufit2fakd/v1';
+
+    /**
+     * Registers hooks related to login and admin UI.
+     *
+     * @return void
+     */
     public static function add_hooks()
     {
         add_action('wp_login', array(__CLASS__, 'wp_login'), 10, 2);
@@ -19,11 +44,22 @@ class CTUFIT2FAKD_Core
         add_action('admin_menu', array(__CLASS__, 'add_admin_menu'));
     }
 
+    /**
+     * Called on plugin activation. Activates all necessary modules.
+     *
+     * @return void
+     */
     public static function activate()
     {
         CTUFIT2FAKD_Keystroke::activate();
     }
 
+    /**
+     * Deletes all plugin data.
+     * Should be called on plugin uninstall.
+     *
+     * @return void
+     */
     public static function uninstall()
     {
         CTUFIT2FAKD_Email::uninstall();
@@ -39,37 +75,51 @@ class CTUFIT2FAKD_Core
         }
     }
 
+    /**
+     * Returns the login name of a user by ID.
+     *
+     * @param int $user_id User ID.
+     * @return string|false User login name or false when $user_id is invalid.
+     */
     public static function get_user_login($user_id){
         $user = get_user_by('id', $user_id);
+        if(!$user){
+            return false;
+        }
         return $user->user_login;
 
     }
 
+    /**
+     * Adds admin menu items for plugin configuration.
+     *
+     * @return void
+     */
     public static function add_admin_menu()
     {
         add_menu_page(
-            __('2FA Keystroke Dynamics', 'ctu-fit-2fa'),                        // page title
-            __('2FA Keystroke Dynamics', 'ctu-fit-2fa'),                        // menu text
+            __('2FA Keystroke Dynamics', 'ctufit2fakd'),                        // page title
+            __('2FA Keystroke Dynamics', 'ctufit2fakd'),                        // menu text
             'exist',                                                            // capability
             '2fa-keystroke-dynamics',                                           // menu slug
-            array(__CLASS__, 'output_settings_page'),                                  // page content callback
+            array(__CLASS__, 'output_settings_page'),                           // page content callback
             'dashicons-lock',                                                   // menu icon
             6                                                                   // menu position
         );
 
         add_submenu_page(
             '2fa-keystroke-dynamics',                                           // parent slug
-            __('Settings', 'ctu-fit-2fa'),                                      // page title
-            __('Settings', 'ctu-fit-2fa'),                                      // submenu text
+            __('Settings', 'ctufit2fakd'),                                      // page title
+            __('Settings', 'ctufit2fakd'),                                      // submenu text
             'exist',                                                            // capability
             '2fa-keystroke-dynamics-settings',                                  // submenu slug
-            array(__CLASS__, 'output_settings_page')                                   // page content callback
+            array(__CLASS__, 'output_settings_page')                            // page content callback
         );
 
         add_submenu_page(
             '2fa-keystroke-dynamics',                                           // parent slug
-            __('Calibrate Profile', 'ctu-fit-2fa'),                             // page title
-            __('Calibrate Profile', 'ctu-fit-2fa'),                             // submenu text
+            __('Calibrate Profile', 'ctufit2fakd'),                             // page title
+            __('Calibrate Profile', 'ctufit2fakd'),                             // submenu text
             'exist',                                                            // capability
             '2fa-keystroke-dynamics-calibrate',                                 // submenu slug
             array('CTUFIT2FAKD_Keystroke', 'output_calibrate_profile_page')     // page content callback
@@ -78,6 +128,11 @@ class CTUFIT2FAKD_Core
         remove_submenu_page('2fa-keystroke-dynamics', '2fa-keystroke-dynamics');
     }
 
+    /**
+     * Outputs the plugin settings page.
+     *
+     * @return void
+     */
     public static function output_settings_page()
     {
         $user_id = get_current_user_id();
@@ -92,16 +147,16 @@ class CTUFIT2FAKD_Core
             add_settings_error(
                 'ctufit2fakd_messages',
                 'ctufit2fakd_updated',
-                __('Settings saved.', 'ctu-fit-2fa'),
+                __('Settings saved.', 'ctufit2fakd'),
                 'updated'
             );
 
             // Warn the user if their keystroke profile is not yet calibrated
-            if (!CTUFIT2FAKD_Keystroke::is_keystroke_profile_calibrated($user_id)) {
+            if ($option_value && !CTUFIT2FAKD_Keystroke::is_keystroke_profile_calibrated($user_id)) {
                 add_settings_error(
                     'ctufit2fakd_messages',
                     'ctufit2fakd_message_warning',
-                    __('Warning: Your typing profile is not calibrated.', 'ctu-fit-2fa'),
+                    __('Warning: Your typing profile is not calibrated.', 'ctufit2fakd'),
                     'warning'
                 );
             }
@@ -110,11 +165,26 @@ class CTUFIT2FAKD_Core
         require CTUFIT2FAKD_PLUGIN_DIR . 'templates/settings.php';
     }
 
+
+    /**
+     * Checks if a user has 2FA enabled.
+     *
+     * @param int $user_id User ID.
+     * @return bool True if enabled, false otherwise.
+     */
     public static function is_user_using_two_factor($user_id)
     {
         return get_user_meta($user_id, self::ENABLED_2FA, true);
     }
 
+    /**
+     * Called on login. Starts 2FA process if required.
+     *
+     * @param string $user_login The login name.
+     * @param WP_User $user The user object.
+     *
+     * @return void
+     */
     public static function wp_login($user_login, $user)
     {
         $user_id = $user->ID;
@@ -140,6 +210,11 @@ class CTUFIT2FAKD_Core
         exit;
     }
 
+    /**
+     * Returns the URL for the interim success screen.
+     *
+     * @return string URL.
+     */
     public static function interim_success_url()
     {
         return add_query_arg([
@@ -147,6 +222,17 @@ class CTUFIT2FAKD_Core
         ], wp_login_url());
     }
 
+    /**
+     * Outputs the correct 2FA form (email or keystroke) depending on method.
+     *
+     * @param string $method Selected 2FA method.
+     * @param int $user_id ID of the user.
+     * @param string $redirect_url Where to redirect after success.
+     * @param bool $interim_login Whether login is interim.
+     * @param bool|string $remember_me Remember me setting.
+     *
+     * @return void
+     */
     public static function output_2fa_form($method, $user_id, $redirect_url, $interim_login, $remember_me)
     {
         $keystroke_profile_available = CTUFIT2FAKD_Keystroke::is_keystroke_profile_calibrated($user_id);
@@ -168,20 +254,30 @@ class CTUFIT2FAKD_Core
         }
         switch ($method) {
             case self::EMAIL_METHOD:
-                CTUFIT2FAKD_Email::output_verify_page($user_id, $use_keystroke_dynamics_method_url, $verify_nonce, $interim_login, $remember_me);
+                CTUFIT2FAKD_Email::output_verify_page($user_id, $use_keystroke_dynamics_method_url, $verify_nonce, $redirect_url, $interim_login, $remember_me);
                 break;
             case self::KEYSTROKE_DYNAMICS_METHOD:
                 if (!$keystroke_profile_available) {
-                    wp_die(esc_html__('Your keystroke dynamics profile is not calibrated.', 'ctu-fit-2fa'));
+                    wp_die(esc_html__('Your keystroke dynamics profile is not calibrated.', 'ctufit2fakd'));
                 }
                 CTUFIT2FAKD_Keystroke::output_verify_page($user_id, $use_email_method_url, $verify_nonce, $redirect_url, $interim_login, $remember_me);
                 break;
             default:
-                wp_die(esc_html__('Unsupported 2FA method.', 'ctu-fit-2fa'));
+                wp_die(esc_html__('Unsupported 2FA method.', 'ctufit2fakd'));
         }
 
     }
 
+    /**
+     * Builds a URL for switching to the keystroke dynamics 2FA method.
+     *
+     * @param int $user_id ID of the user requesting the switch.
+     * @param string $nonce Nonce for verifying the method change request.
+     * @param bool $interim_login Whether the login is interim (used for iframe logins).
+     * @param string|bool $remember_me Value of the "Remember Me" checkbox or false.
+     *
+     * @return string URL to redirect the user to the keystroke dynamics 2FA method.
+     */
     public static function use_keystroke_dynamics_method_url($user_id, $nonce, $interim_login, $remember_me)
     {
         $user_login = self::get_user_login($user_id);
@@ -189,7 +285,7 @@ class CTUFIT2FAKD_Core
             'action' => 'change_2fa_method',
             'user_login' => $user_login,
             'method' => self::KEYSTROKE_DYNAMICS_METHOD,
-            self::NONCE => $nonce,
+            'nonce' => $nonce,
         ];
 
         if ($interim_login) {
@@ -203,6 +299,16 @@ class CTUFIT2FAKD_Core
         return add_query_arg($args, wp_login_url());
     }
 
+    /**
+     * Builds a URL for switching to the email-based 2FA method.
+     *
+     * @param int $user_id ID of the user requesting the switch.
+     * @param string $nonce Nonce for verifying the method change request.
+     * @param bool $interim_login Whether the login is interim (used for iframe logins).
+     * @param string|bool $remember_me Value of the "Remember Me" checkbox or false.
+     *
+     * @return string URL to redirect the user to the email-based 2FA method.
+     */
     public static function use_email_method_url($user_id, $nonce, $interim_login, $remember_me)
     {
         $user_login = self::get_user_login($user_id);
@@ -210,7 +316,7 @@ class CTUFIT2FAKD_Core
             'action' => 'change_2fa_method',
             'user_login' => $user_login,
             'method' => self::EMAIL_METHOD,
-            self::NONCE => $nonce,
+            'nonce' => $nonce,
         ];
 
         if ($interim_login) {
@@ -224,6 +330,11 @@ class CTUFIT2FAKD_Core
         return add_query_arg($args, wp_login_url());
     }
 
+    /**
+     * Handles the 2FA method change during login.
+     *
+     * @return void
+     */
     public static function login_form_change_2fa_method()
     {
         $user_login = !empty($_REQUEST['user_login']) ? sanitize_text_field($_REQUEST['user_login']) : '';
@@ -234,6 +345,10 @@ class CTUFIT2FAKD_Core
         $interim_login = isset($_REQUEST['interim-login']);
 
         $user = get_user_by('login', $user_login);
+        if(!$user){
+            wp_die(esc_html__('Something went wrong.', 'ctufit2fa'));
+        }
+
         $user_id = $user->ID;
 
         $verified = CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce, CTUFIT2FAKD_AuthManager::CHANGE_VERIFICATION_METHOD_NONCE);
@@ -251,10 +366,15 @@ class CTUFIT2FAKD_Core
         exit;
     }
 
+
+    /**
+     * Outputs the interim success page after successful 2FA.
+     *
+     * @return void
+     */
     public static function output_interim_success_page()
     {
         $interim_login = true;
-        $interim_login_success = true;
         $title = 'Successful 2FA Login';
         require CTUFIT2FAKD_PLUGIN_DIR . 'templates/interim_success.php';
         exit;

@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 <div class="ctufit2fakd ctufit2fakd-wrap">
-    <h2><?php esc_html_e( 'Calibrate Profile', 'ctu-fit-2fa' ); ?></h2>
+    <h2><?php esc_html_e( 'Calibrate Profile', 'ctufit2fakd' ); ?></h2>
     <div class="ctufit2fakd ctufit2fakd-page-container">
         <div class="ctufit2fakd ctufit2fakd-form-section">
             <div class="ctufit2fakd ctufit2fakd-message-area">
@@ -21,24 +21,24 @@ if (!defined('ABSPATH')) {
             <form id="ctufit2fakd-form" class="ctufit2fakd ctufit2fakd-form" action="javascript:void(0)"> <!-- sent by JavaScript -->
                 <div id="ctufit2fakd-progress" class="ctufit2fakd ctufit2fakd-progress"></div>
                 <label class="ctufit2fakd ctufit2fakd-input-label" for="phrase">
-                    <?php esc_html_e( 'Type the following text', 'ctu-fit-2fa' ); ?>
+                    <?php esc_html_e( 'Type the following text', 'ctufit2fakd' ); ?>
                 </label>
                 <div class="ctufit2fakd ctufit2fakd-phrase-row">
                     <div class="ctufit2fakd ctufit2fakd-phrase" id="ctufit2fakd-phrase"><?php echo esc_html($phrase) ?></div>
                 </div>
 
-                <input id="ctufit2fakd-keystroke-input" class="ctufit2fakd ctufit2fakd-keystroke-input" type="text" placeholder="<?php esc_attr_e( 'Type here', 'ctu-fit-2fa' ); ?>" autocomplete="off">
+                <input id="ctufit2fakd-keystroke-input" class="ctufit2fakd ctufit2fakd-keystroke-input" type="text" placeholder="<?php esc_attr_e( 'Type here', 'ctufit2fakd' ); ?>" autocomplete="off">
                 <div id="ctufit2fakd-buttons" class="ctufit2fakd ctufit2fakd-buttons">
                     <button id="ctufit2fakd-clear-button" class="ctufit2fakd ctufit2fakd-secondary-button" type="button">
-                        <?php esc_html_e( 'Clear', 'ctu-fit-2fa' ); ?>
+                        <?php esc_html_e( 'Clear', 'ctufit2fakd' ); ?>
                     </button>
                     <button id="ctufit2fakd-submit-button" class="ctufit2fakd ctufit2fakd-primary-button" type="submit">
-                        <?php esc_html_e( 'Next', 'ctu-fit-2fa' ); ?>
+                        <?php esc_html_e( 'Next', 'ctufit2fakd' ); ?>
                     </button>
                 </div>
                 <div class="ctufit2fakd ctufit2fakd-link">
                     <a href="<?php echo esc_url($exit_calibration_url); ?>">
-                        <?php esc_html_e('Exit calibration', 'ctu-fit-2fa'); ?>
+                        <?php esc_html_e('Exit calibration', 'ctufit2fakd'); ?>
                     </a>
                 </div>
             </form>

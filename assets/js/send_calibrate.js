@@ -1,14 +1,14 @@
 function redirectBack(){
-    window.location.href = ctufit2fakd_variables.select_phrase_url;
+    window.location.href = ctufit2fakdVariables.selectPhraseUrl;
 }
 
 document.addEventListener("DOMContentLoaded", function () {
     const requestQueue = new RequestQueue();
 
     function sendKeystrokeData() {
-        requestQueue.post(ctufit2fakd_variables.calibrate_url, () => ({
+        requestQueue.post(ctufit2fakdVariables.calibrateUrl, () => ({
             profile: state.profile,
-            phrase_id: ctufit2fakd_variables.phrase_id
+            phrase_id: ctufit2fakdVariables.phraseId
         }), (responseData) => {
             if (responseData && responseData.success) {
                 sessionStorage.setItem('ctufit2fakd_profile_calibrated', 'Profile calibrated successfully!');
@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 showMessage(result.message, 'error');
             }
         }, () => {
+            hideMessage();
             inputField.disabled = true;
             clearButton.disabled = true;
             submitButton.disabled = true;
@@ -26,7 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
             clearButton.disabled = false;
             submitButton.disabled = false;
             reset();
-        }, ctufit2fakd_variables.nonce);
+        }, ctufit2fakdVariables.nonce);
     }
 
     const inputField = document.getElementById("ctufit2fakd-keystroke-input");
@@ -57,7 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateSampleNumber(){
-        progress.innerText = `${state.profile.length + 1} / ${ctufit2fakd_variables.sampleCount}`;
+        progress.innerText = `${state.profile.length + 1} / ${ctufit2fakdVariables.sampleCount}`;
 
     }
 
@@ -67,20 +68,20 @@ document.addEventListener("DOMContentLoaded", function () {
     form.addEventListener("submit", function (e) {
         e.preventDefault();
         const submitTime = performance.now();
-        const target = ctufit2fakd_variables.phrase;
+        const target = ctufit2fakdVariables.phrase;
         const keys = extractKeystrokeFeatures(state.keyEvents, submitTime);
-        const [typo, result] = editDistance(keys, target);
-        const maxTypoRatio = parseFloat(ctufit2fakd_variables.typoRatioTolerance);
+        const [typo, result] = editDistance(keys, target, ctufit2fakdVariables.phraseLocale);
+        const maxTypoRatio = parseFloat(ctufit2fakdVariables.typoRatioTolerance);
         const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target.length));
         if(typo <= maxTypo){
             state.profile.push(result);
             hideMessage();
             updateSampleNumber();
-            if(state.profile.length >= ctufit2fakd_variables.sampleCount){
+            if(state.profile.length >= ctufit2fakdVariables.sampleCount){
                 sendKeystrokeData();
             }
         } else {
-            showMessage("Your input contains too many typos. Please try again.")
+            showMessage(ctufit2fakdVariables.tooManyTypoMessage);
         }
 
         clear();
@@ -89,7 +90,7 @@ document.addEventListener("DOMContentLoaded", function () {
     clearButton.addEventListener("click", clear);
 
     window.addEventListener('beforeunload', function (e) {
-       if(state.profile.length > 0 && state.profile.length < ctufit2fakd_variables.sampleCount) {
+       if(state.profile.length > 0 && state.profile.length < ctufit2fakdVariables.sampleCount) {
            e.preventDefault();
            e.returnValue = '';
        }

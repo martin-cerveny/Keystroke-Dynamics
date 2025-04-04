@@ -1,0 +1,176 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ctufit2fakd\n"
+"POT-Creation-Date: 2025-04-04T10:49:48+00:00\n"
+"PO-Revision-Date: 2025-04-04 13:05+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.5\n"
+"X-Poedit-Basepath: .\n"
+
+#. Plugin Name of the plugin
+#: keystroke-dynamics.php templates/verify_keystroke.php:17
+msgid "2FA via Keystroke Dynamics"
+msgstr "Dvoufázové ověření dynamikou psaní"
+
+#: includes/CTUFIT2FAKD_AuthManager.php:293
+msgid "Error: API login for user disabled."
+msgstr "Chyba: API přihlášení pro tohoto uživatele je zakázáno."
+
+#: includes/CTUFIT2FAKD_Core.php:101 includes/CTUFIT2FAKD_Core.php:102
+msgid "2FA Keystroke Dynamics"
+msgstr "2FA Dynamika psaní"
+
+#: includes/CTUFIT2FAKD_Core.php:112 includes/CTUFIT2FAKD_Core.php:113
+msgid "Settings"
+msgstr "Nastavení"
+
+#: includes/CTUFIT2FAKD_Core.php:121 includes/CTUFIT2FAKD_Core.php:122
+#: templates/calibrate_select_phrase.php:13
+#: templates/calibrate_typing_input.php:15
+msgid "Calibrate Profile"
+msgstr "Kalibrovat profil"
+
+#: includes/CTUFIT2FAKD_Core.php:150
+msgid "Settings saved."
+msgstr "Nastavení uloženo"
+
+#: includes/CTUFIT2FAKD_Core.php:159
+msgid "Warning: Your typing profile is not calibrated."
+msgstr "Upozornění: Váš profil psaní není kalibrován."
+
+#: includes/CTUFIT2FAKD_Core.php:253
+msgid "Something went wrong."
+msgstr "Něco se pokazilo."
+
+#: includes/CTUFIT2FAKD_Core.php:261
+msgid "Your keystroke dynamics profile is not calibrated."
+msgstr "Váš profil psaní není kalibrován."
+
+#: includes/CTUFIT2FAKD_Core.php:266
+msgid "Unsupported 2FA method."
+msgstr "Nepodporovaná metoda dvoufázového ověření."
+
+#: includes/CTUFIT2FAKD_Email.php:112
+msgid "Sending..."
+msgstr "Odesílání..."
+
+#: includes/CTUFIT2FAKD_Email.php:197 includes/CTUFIT2FAKD_Email.php:272
+#: includes/CTUFIT2FAKD_Keystroke.php:370
+msgid "Something went wrong. Please repeat the login process."
+msgstr "Něco se pokazilo. Prosím, opakujte přihlášení."
+
+#: includes/CTUFIT2FAKD_Email.php:206
+msgid "Code expired."
+msgstr "Kód vypršel."
+
+#: includes/CTUFIT2FAKD_Email.php:207
+msgid "Invalid code."
+msgstr "Neplatný kód."
+
+#: includes/CTUFIT2FAKD_Email.php:283
+msgid "Email sent."
+msgstr "E-mail byl odeslán."
+
+#: includes/CTUFIT2FAKD_Email.php:400
+msgid "Verification Code"
+msgstr "Ověřovací kód"
+
+#: includes/CTUFIT2FAKD_Email.php:401
+msgid "Your verification code is: %s"
+msgstr "Váš ověřovací kód je: %s"
+
+#: includes/CTUFIT2FAKD_Keystroke.php:388
+msgid "Success."
+msgstr "Úspěšně."
+
+#: includes/CTUFIT2FAKD_Keystroke.php:396
+msgid "Your typing does not match. Please try again."
+msgstr "Váš způsob psaní neodpovídá. Zkuste to prosím znovu."
+
+#: includes/CTUFIT2FAKD_Keystroke.php:638
+msgid "Profile successfully updated."
+msgstr "Profil byl úspěšně aktualizován."
+
+#: includes/CTUFIT2FAKD_Keystroke.php:728
+msgid "No phrase found for the selected language."
+msgstr "Pro vybraný jazyk nebyla nalezena žádná fráze."
+
+#: includes/CTUFIT2FAKD_Keystroke.php:818
+#: includes/CTUFIT2FAKD_Keystroke.php:1014
+msgid "Your input contains too many typos. Please try again."
+msgstr "Váš vstup obsahuje příliš mnoho překlepů. Zkuste to prosím znovu."
+
+#: includes/CTUFIT2FAKD_Keystroke.php:908
+msgid "You must select a phrase."
+msgstr "Musíte vybrat frázi."
+
+#: templates/calibrate_select_phrase.php:22
+msgid "Select a phrase"
+msgstr "Vyberte frázi"
+
+#: templates/calibrate_select_phrase.php:26
+msgid "Select"
+msgstr "Vybrat"
+
+#: templates/calibrate_select_phrase.php:48
+#: templates/calibrate_typing_input.php:36
+msgid "Next"
+msgstr "Další"
+
+#: templates/calibrate_typing_input.php:24 templates/verify_keystroke.php:34
+msgid "Type the following text"
+msgstr "Napište následující text"
+
+#: templates/calibrate_typing_input.php:30 templates/verify_keystroke.php:40
+msgid "Type here"
+msgstr "Pište zde"
+
+#: templates/calibrate_typing_input.php:33 templates/verify_keystroke.php:43
+msgid "Clear"
+msgstr "Opakovat"
+
+#: templates/calibrate_typing_input.php:41
+msgid "Exit calibration"
+msgstr "Ukončit kalibraci"
+
+#: templates/interim_success.php:14
+msgid "Two factor verification was successful."
+msgstr "Dvoufázové ověření bylo úspěšné."
+
+#: templates/settings.php:14
+msgid "Two-Factor Authentication via Keystroke Dynamics"
+msgstr "Dvoufázové ověření pomocí dynamiky psaní"
+
+#: templates/settings.php:22
+msgid "Enable"
+msgstr "Povolit"
+
+#: templates/verify_email_code.php:13
+msgid "2FA via Email"
+msgstr "2FA E-mail"
+
+#: templates/verify_email_code.php:28
+msgid "Email code"
+msgstr "E-mailový kód"
+
+#: templates/verify_email_code.php:33
+msgid "Resend Code"
+msgstr "Znovu odeslat kód"
+
+#: templates/verify_email_code.php:39
+msgid "Use keystroke dynamics instead"
+msgstr "Použít dynamiku psaní"
+
+#: templates/verify_keystroke.php:46
+msgid "Submit"
+msgstr "Odeslat"
+
+#: templates/verify_keystroke.php:51
+msgid "Use email instead"
+msgstr "Použít e-mail"

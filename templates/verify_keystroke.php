@@ -14,6 +14,8 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+$title = __('2FA via Keystroke Dynamics', 'ctufit2fakd');
+$interim_login_success = false;
 require CTUFIT2FAKD_PLUGIN_DIR . 'templates/header.php';
 ?>
 
@@ -29,24 +31,24 @@ require CTUFIT2FAKD_PLUGIN_DIR . 'templates/header.php';
             </svg>
         </div>
         <label class="ctufit2fakd ctufit2fakd-input-label" for="keystroke-input">
-            <?php esc_html_e('Type the following text', 'ctu-fit-2fa'); ?>
+            <?php esc_html_e('Type the following text', 'ctufit2fakd'); ?>
         </label>
         <div class="ctufit2fakd ctufit2fakd-phrase-row">
             <div class="ctufit2fakd ctufit2fakd-phrase" id="ctufit2fakd-phrase"><?php echo esc_html($phrase) ?></div>
         </div>
 
-        <input id="ctufit2fakd-keystroke-input" class="ctufit2fakd ctufit2fakd-keystroke-input" type="text" placeholder="<?php esc_attr_e('Type here', 'ctu-fit-2fa'); ?>" autocomplete="off">
+        <input id="ctufit2fakd-keystroke-input" class="ctufit2fakd ctufit2fakd-keystroke-input" type="text" placeholder="<?php esc_attr_e('Type here', 'ctufit2fakd'); ?>" autocomplete="off">
         <div class="ctufit2fakd ctufit2fakd-buttons">
             <button id="ctufit2fakd-clear-button" class="ctufit2fakd ctufit2fakd-secondary-button" type="button">
-                <?php esc_html_e('Clear', 'ctu-fit-2fa'); ?>
+                <?php esc_html_e('Clear', 'ctufit2fakd'); ?>
             </button>
             <button id="ctufit2fakd-submit-button" class="ctufit2fakd ctufit2fakd-primary-button" type="submit">
-                <?php esc_html_e('Submit', 'ctu-fit-2fa'); ?>
+                <?php esc_html_e('Submit', 'ctufit2fakd'); ?>
             </button>
         </div>
         <div class="ctufit2fakd ctufit2fakd-link">
             <a id="ctufit2fakd-change_method_link" href="<?php echo esc_url($use_email_url); ?>">
-                <?php esc_html_e('Use email instead', 'ctu-fit-2fa'); ?>
+                <?php esc_html_e('Use email instead', 'ctufit2fakd'); ?>
             </a>
         </div>
     </form>

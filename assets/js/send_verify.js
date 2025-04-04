@@ -9,28 +9,29 @@ document.addEventListener("DOMContentLoaded", function () {
         keyEvents: []
     };
     function send_keystroke_data(keys) {
-        requestQueue.post(ctufit2fakd_variables.verify_url, () => {
+        requestQueue.post(ctufit2fakdVariables.verifyUrl, () => {
             const payload = {
-                user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce, keys: keys
+                user_login: ctufit2fakdVariables.userLogin, nonce: ctufit2fakdVariables.nonce, keys: keys
             }
-            if(ctufit2fakd_variables.remember_me){
-                payload['remember_me'] = ctufit2fakd_variables.remember_me
+            if(ctufit2fakdVariables.rememberMe){
+                payload['remember_me'] = ctufit2fakdVariables.rememberMe
             }
             return payload;
 
         }, (responseData) => {
             if (!responseData || responseData.success || !responseData.nonce) {
-                window.location.href = ctufit2fakd_variables.redirect;
+                window.location.href = ctufit2fakdVariables.redirectUrl;
                 return;
             }
 
-            ctufit2fakd_variables.nonce = responseData.nonce;
+            ctufit2fakdVariables.nonce = responseData.nonce;
 
             if ('message' in responseData) {
                 const type = responseData.success ? 'success' : 'error';
                 showMessage(responseData.message, type);
             }
         }, () => {
+            hideMessage();
         }, () => {
         });
     }
@@ -49,15 +50,15 @@ document.addEventListener("DOMContentLoaded", function () {
         e.preventDefault();
         const submitTime = performance.now();
 
-        const target = ctufit2fakd_variables.phrase;
+        const target = ctufit2fakdVariables.phrase;
         const keys = extractKeystrokeFeatures(state.keyEvents, submitTime);
-        const [typo, result] = editDistance(keys, target);
-        const maxTypoRatio = parseFloat(ctufit2fakd_variables.typoRatioTolerance);
+        const [typo, result] = editDistance(keys, target, ctufit2fakdVariables.phraseLocale);
+        const maxTypoRatio = parseFloat(ctufit2fakdVariables.typoRatioTolerance);
         const maxTypo = Math.floor(maxTypoRatio * noTypoScore(target.length));
         if (typo <= maxTypo) {
             send_keystroke_data(result);
         } else {
-            showMessage("Your input contains too many typos. Please try again.")
+            showMessage(ctufit2fakdVariables.tooManyTypoMessage);
         }
 
         reset();

@@ -3,142 +3,183 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 2FA via Keystroke Dynamics\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ctu-fit-2fa\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ctufit2fakd\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-03-30T07:32:06+00:00\n"
+"POT-Creation-Date: 2025-04-04T10:49:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
-"X-Domain: ctu-fit-2fa\n"
+"X-Domain: ctufit2fakd\n"
 
 #. Plugin Name of the plugin
 #: keystroke-dynamics.php
-#: includes/CTU_FIT_2FA_KD_Keystroke.php:280
+#: templates/verify_keystroke.php:17
 msgid "2FA via Keystroke Dynamics"
 msgstr ""
 
-#: includes/CTU_FIT_2FA_KD_Core.php:41
-#: includes/CTU_FIT_2FA_KD_Core.php:42
-msgid "2FA Keystroke Dynamics"
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Core.php:52
-#: includes/CTU_FIT_2FA_KD_Core.php:53
-msgid "Settings"
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Core.php:61
-#: includes/CTU_FIT_2FA_KD_Core.php:62
-#: templates/keystroke_calibrate.php:15
-msgid "Calibrate Profile"
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Core.php:86
-msgid "Settings saved."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Core.php:94
-msgid "Warning: Your typing profile is not calibrated."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Core.php:183
-msgid "Your keystroke dynamics profile is not calibrated."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Core.php:188
-msgid "Unsupported 2FA method."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Email.php:39
-msgid "2FA via Email"
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Email.php:108
-msgid "Code expired."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Email.php:109
-msgid "Invalid code."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Email.php:159
-msgid "Email sent."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Email.php:230
-msgid "Verification Code"
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Email.php:232
-msgid "Your verification code is: %s"
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Keystroke.php:196
-msgid "Something went wrong. Please repeat the login process."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Keystroke.php:211
-msgid "Success."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Keystroke.php:219
-msgid "Your typing does not match. Please try again."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Keystroke.php:264
-msgid "Profile successfully updated."
-msgstr ""
-
-#: includes/CTU_FIT_2FA_KD_Security.php:157
+#: includes/CTUFIT2FAKD_AuthManager.php:293
 msgid "Error: API login for user disabled."
 msgstr ""
 
-#: templates/email_code_form.php:26
-msgid "Email code"
+#: includes/CTUFIT2FAKD_Core.php:101
+#: includes/CTUFIT2FAKD_Core.php:102
+msgid "2FA Keystroke Dynamics"
 msgstr ""
 
-#: templates/email_code_form.php:31
-msgid "Resend Code"
+#: includes/CTUFIT2FAKD_Core.php:112
+#: includes/CTUFIT2FAKD_Core.php:113
+msgid "Settings"
 msgstr ""
 
-#: templates/email_code_form.php:37
-msgid "Use keystroke dynamics instead"
+#: includes/CTUFIT2FAKD_Core.php:121
+#: includes/CTUFIT2FAKD_Core.php:122
+#: templates/calibrate_select_phrase.php:13
+#: templates/calibrate_typing_input.php:15
+msgid "Calibrate Profile"
 msgstr ""
 
-#: templates/interim_success.php:13
-msgid "Two factor verification was successful."
+#: includes/CTUFIT2FAKD_Core.php:150
+msgid "Settings saved."
 msgstr ""
 
-#: templates/keystroke_calibrate.php:22
-#: templates/keystroke_verify.php:30
-msgid "Type the following text"
+#: includes/CTUFIT2FAKD_Core.php:159
+msgid "Warning: Your typing profile is not calibrated."
 msgstr ""
 
-#: templates/keystroke_calibrate.php:25
-#: templates/keystroke_verify.php:33
-msgid "Type here"
+#: includes/CTUFIT2FAKD_Core.php:253
+msgid "Something went wrong."
 msgstr ""
 
-#: templates/keystroke_calibrate.php:28
-#: templates/keystroke_verify.php:36
-msgid "Clear"
+#: includes/CTUFIT2FAKD_Core.php:261
+msgid "Your keystroke dynamics profile is not calibrated."
 msgstr ""
 
-#: templates/keystroke_calibrate.php:31
+#: includes/CTUFIT2FAKD_Core.php:266
+msgid "Unsupported 2FA method."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:112
+msgid "Sending..."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:197
+#: includes/CTUFIT2FAKD_Email.php:272
+#: includes/CTUFIT2FAKD_Keystroke.php:370
+msgid "Something went wrong. Please repeat the login process."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:206
+msgid "Code expired."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:207
+msgid "Invalid code."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:283
+msgid "Email sent."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:400
+msgid "Verification Code"
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Email.php:401
+msgid "Your verification code is: %s"
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Keystroke.php:388
+msgid "Success."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Keystroke.php:396
+msgid "Your typing does not match. Please try again."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Keystroke.php:638
+msgid "Profile successfully updated."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Keystroke.php:728
+msgid "No phrase found for the selected language."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Keystroke.php:818
+#: includes/CTUFIT2FAKD_Keystroke.php:1014
+msgid "Your input contains too many typos. Please try again."
+msgstr ""
+
+#: includes/CTUFIT2FAKD_Keystroke.php:908
+msgid "You must select a phrase."
+msgstr ""
+
+#: templates/calibrate_select_phrase.php:22
+msgid "Select a phrase"
+msgstr ""
+
+#: templates/calibrate_select_phrase.php:26
+msgid "Select"
+msgstr ""
+
+#: templates/calibrate_select_phrase.php:48
+#: templates/calibrate_typing_input.php:36
 msgid "Next"
 msgstr ""
 
-#: templates/keystroke_verify.php:39
+#: templates/calibrate_typing_input.php:24
+#: templates/verify_keystroke.php:34
+msgid "Type the following text"
+msgstr ""
+
+#: templates/calibrate_typing_input.php:30
+#: templates/verify_keystroke.php:40
+msgid "Type here"
+msgstr ""
+
+#: templates/calibrate_typing_input.php:33
+#: templates/verify_keystroke.php:43
+msgid "Clear"
+msgstr ""
+
+#: templates/calibrate_typing_input.php:41
+msgid "Exit calibration"
+msgstr ""
+
+#: templates/interim_success.php:14
+msgid "Two factor verification was successful."
+msgstr ""
+
+#: templates/settings.php:14
+msgid "Two-Factor Authentication via Keystroke Dynamics"
+msgstr ""
+
+#: templates/settings.php:22
+msgid "Enable"
+msgstr ""
+
+#: templates/verify_email_code.php:13
+msgid "2FA via Email"
+msgstr ""
+
+#: templates/verify_email_code.php:28
+msgid "Email code"
+msgstr ""
+
+#: templates/verify_email_code.php:33
+msgid "Resend Code"
+msgstr ""
+
+#: templates/verify_email_code.php:39
+msgid "Use keystroke dynamics instead"
+msgstr ""
+
+#: templates/verify_keystroke.php:46
 msgid "Submit"
 msgstr ""
 
-#: templates/keystroke_verify.php:44
+#: templates/verify_keystroke.php:51
 msgid "Use email instead"
-msgstr ""
-
-#: templates/settings.php:20
-msgid "Enable"
 msgstr ""

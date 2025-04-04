@@ -5,12 +5,13 @@
  * @var string $use_keystroke_dynamics_url
  * @var string $title
  * @var bool $interim_login
- * @var bool $interim_login_success
  */
 
 if (!defined('ABSPATH')) {
     exit;
 }
+$title = __('2FA via Email', 'ctufit2fakd');
+$interim_login_success = false;
 require CTUFIT2FAKD_PLUGIN_DIR . 'templates/header.php';
 ?>
     <div class="ctufit2fakd ctufit2fakd-form-section">
@@ -24,18 +25,18 @@ require CTUFIT2FAKD_PLUGIN_DIR . 'templates/header.php';
                 </svg>
             </div>
             <label class="ctufit2fakd ctufit2fakd-input-label" for="code-input">
-                <?php esc_html_e('Email code', 'ctu-fit-2fa'); ?>
+                <?php esc_html_e('Email code', 'ctufit2fakd'); ?>
             </label>
             <input id="ctufit2fakd-code-input" class="ctufit2fakd ctufit2fakd-code-input" type="text" autocomplete="off">
             <div class="ctufit2fakd ctufit2fakd-buttons">
                 <button id="ctufit2fakd-resend-button" class="ctufit2fakd ctufit2fakd-primary-button" type="button">
-                    <?php esc_html_e('Resend Code', 'ctu-fit-2fa'); ?>
+                    <?php esc_html_e('Resend Code', 'ctufit2fakd'); ?>
                 </button>
             </div>
             <?php if ($use_keystroke_dynamics_url) : ?>
                 <div id="ctufit2fakd-change-method-link" class="ctufit2fakd ctufit2fakd-link">
                     <a href="<?php echo esc_url($use_keystroke_dynamics_url); ?>">
-                        <?php esc_html_e('Use keystroke dynamics instead', 'ctu-fit-2fa'); ?>
+                        <?php esc_html_e('Use keystroke dynamics instead', 'ctufit2fakd'); ?>
                     </a>
                 </div>
             <?php endif; ?>

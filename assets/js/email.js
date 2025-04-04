@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     codeInput.addEventListener('input', function () {
-        const requiredLength = parseInt(ctufit2fakd_variables.code_length);
+        const requiredLength = parseInt(ctufit2fakdVariables.codeLength);
         if (codeInput.value.length === requiredLength) {
             const code = codeInput.value.toUpperCase();
             submitCode(code);
@@ -25,28 +25,28 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     function submitCode(code) {
-        requestQueue.post(ctufit2fakd_variables.verify_url, () => {
+        requestQueue.post(ctufit2fakdVariables.verifyUrl, () => {
             const payload = {
-                user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce, code: code
+                user_login: ctufit2fakdVariables.userLogin, nonce: ctufit2fakdVariables.nonce, code: code
             }
-            if(ctufit2fakd_variables.remember_me){
-                payload['remember_me'] = ctufit2fakd_variables.remember_me
+            if(ctufit2fakdVariables.rememberMe){
+                payload['remember_me'] = ctufit2fakdVariables.rememberMe
             }
             return payload;
         }, (responseData) => {
             if (!responseData || responseData.success || !responseData.nonce) {
-                window.location.href = ctufit2fakd_variables.redirect;
+                window.location.href = ctufit2fakdVariables.redirectUrl;
                 return;
             }
 
-            ctufit2fakd_variables.nonce = responseData.nonce;
+            ctufit2fakdVariables.nonce = responseData.nonce;
 
             if ('message' in responseData) {
                 const type = responseData.success ? 'success' : 'error';
                 showMessage(responseData.message, type);
             }
         }, () => {
-            showMessage('Sending...', 'processing');
+            hideMessage();
             resendButton.disabled = true;
             codeInput.disabled = true;
             changeMethodLink.disabled = true;
@@ -61,18 +61,18 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function resendCode() {
-        requestQueue.post(ctufit2fakd_variables.resend_url, () => ({
-            user_login: ctufit2fakd_variables.user_login, nonce: ctufit2fakd_variables.nonce
+        requestQueue.post(ctufit2fakdVariables.resendUrl, () => ({
+            user_login: ctufit2fakdVariables.userLogin, nonce: ctufit2fakdVariables.nonce
         }), (responseData) => {
             if (responseData && 'nonce' in responseData) {
-                ctufit2fakd_variables.nonce = responseData.nonce;
+                ctufit2fakdVariables.nonce = responseData.nonce;
             }
             if (responseData && 'message' in responseData) {
                 const type = responseData.success ? 'success' : 'error';
                 showMessage(responseData.message, type);
             }
         }, () => {
-            showMessage('Sending...', 'processing');
+            showMessage(ctufit2fakdVariables.sendingMessageText, 'processing');
             resendButton.disabled = true;
             codeInput.disabled = true;
         }, () => {

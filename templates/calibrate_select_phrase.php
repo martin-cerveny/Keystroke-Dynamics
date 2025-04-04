@@ -3,7 +3,6 @@
  * Template for selecting a phrase for keystroke dynamics calibration
  *
  * @var stdClass[] $languages
- * @var string|null $default_language_code
  */
 
 if (!defined('ABSPATH')) {
@@ -11,7 +10,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 <div class="ctufit2fakd ctufit2fakd-wrap">
-    <h2><?php esc_html_e('Calibrate Profile', 'ctu-fit-2fa'); ?></h2>
+    <h2><?php esc_html_e('Calibrate Profile', 'ctufit2fakd'); ?></h2>
     <div class="ctufit2fakd ctufit2fakd-page-container">
         <div class="ctufit2fakd ctufit2fakd-form-section">
             <div class="ctufit2fakd ctufit2fakd-message-area">
@@ -20,18 +19,14 @@ if (!defined('ABSPATH')) {
             <form id="ctufit2fakd-form" class="ctufit2fakd ctufit2fakd-form" action="javascript:void(0)"> <!-- sent by JavaScript -->
                 <div id="ctufit2fakd-select-language" class="ctufit2fakd ctufit2fakd-select-language">
                     <label for="language">
-                        <?php esc_html_e('Select a phrase', 'ctu-fit-2fa'); ?>
+                        <?php esc_html_e('Select a phrase', 'ctufit2fakd'); ?>
                     </label>
                     <select id="ctufit2fakd-language">
-                        <?php if ($default_language_code === null): ?>
-                            <option value="" selected="selected">Select</option>
-                        <?php endif; ?>
+                        <option value="" selected="selected">
+                            <?php esc_html_e('Select', 'ctufit2fakd'); ?>
+                        </option>
                         <?php foreach ($languages as $language): ?>
-                            <option value="<?php echo esc_attr($language->code); ?>"
-                                <?php if (!empty($default_language_code) && $default_language_code === $language->code) : ?>
-                                    selected="selected"
-                                <?php endif; ?>
-                            >
+                            <option value="<?php echo esc_attr($language->code); ?>">
                                 <?php echo esc_html($language->name); ?>
                             </option>
                         <?php endforeach; ?>
@@ -50,7 +45,7 @@ if (!defined('ABSPATH')) {
 
                 <div class="ctufit2fakd ctufit2fakd-buttons">
                     <button id="ctufit2fakd-submit-button" class="ctufit2fakd ctufit2fakd-primary-button" type="submit">
-                        <?php esc_html_e('Next', 'ctu-fit-2fa'); ?>
+                        <?php esc_html_e('Next', 'ctufit2fakd'); ?>
                     </button>
                 </div>
 

@@ -141,7 +141,7 @@ body.ctufit2fakd {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    min-height: 50px;
+    min-height: 70px;
     padding: var(--ctufit2fakd-small-gap);
 }
 
