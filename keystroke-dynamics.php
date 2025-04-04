@@ -1,9 +1,17 @@
 <?php
-//todo header
 /*
- * Plugin Name: 2FA via Keystroke Dynamics
- * Text Domain: ctufit2fakd
- * Domain Path: /languages
+ * Plugin Name:       2FA via Keystroke Dynamics
+ * Plugin URI:        TODO public github repo
+ * Description:       Adds a second factor authentication method using keystroke dynamics and email verification.
+ * Version:           1.0.0
+ * Author:            Martin Červený
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       ctufit2fakd
+ * Domain Path:       /languages
+ *
+ * This plugin was inspired by the official WordPress Two-Factor plugin:
+ * https://wordpress.org/plugins/two-factor/
  */
 
 define( 'CTUFIT2FAKD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
