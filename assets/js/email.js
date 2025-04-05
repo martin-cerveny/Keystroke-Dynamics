@@ -64,10 +64,14 @@ document.addEventListener("DOMContentLoaded", function () {
         requestQueue.post(ctufit2fakdVariables.resendUrl, () => ({
             user_login: ctufit2fakdVariables.userLogin, nonce: ctufit2fakdVariables.nonce
         }), (responseData) => {
-            if (responseData && 'nonce' in responseData) {
-                ctufit2fakdVariables.nonce = responseData.nonce;
+            if (!responseData || !responseData.nonce) {
+               window.location.href = ctufit2fakdVariables.redirectUrl;
+                return;
             }
-            if (responseData && 'message' in responseData) {
+
+            ctufit2fakdVariables.nonce = responseData.nonce;
+
+            if ('message' in responseData) {
                 const type = responseData.success ? 'success' : 'error';
                 showMessage(responseData.message, type);
             }

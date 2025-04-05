@@ -194,7 +194,6 @@ class CTUFIT2FAKD_Email
             CTUFIT2FAKD_AuthManager::delete_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
-                'message' => __("Something went wrong. Please repeat the login process.", 'ctufit2fakd')
             ));
         }
 
@@ -269,7 +268,6 @@ class CTUFIT2FAKD_Email
             CTUFIT2FAKD_AuthManager::delete_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
-                'message' => __("Something went wrong. Please repeat the login process.", 'ctufit2fakd')
             ));
         }
 

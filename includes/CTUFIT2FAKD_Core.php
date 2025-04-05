@@ -243,10 +243,10 @@ class CTUFIT2FAKD_Core
         }
 
         $use_keystroke_dynamics_method_url = $keystroke_profile_available
-            ? self::use_keystroke_dynamics_method_url($user_id, $change_method_nonce, $interim_login, $remember_me)
+            ? self::use_keystroke_dynamics_method_url($user_id, $change_method_nonce, $redirect_url, $interim_login, $remember_me)
             : null;
 
-        $use_email_method_url = self::use_email_method_url($user_id, $change_method_nonce, $interim_login, $remember_me);
+        $use_email_method_url = self::use_email_method_url($user_id, $change_method_nonce, $redirect_url, $interim_login, $remember_me);
 
         $verify_nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id, CTUFIT2FAKD_AuthManager::VERIFY_NONCE);
         if (!$verify_nonce) {
@@ -273,12 +273,13 @@ class CTUFIT2FAKD_Core
      *
      * @param int $user_id ID of the user requesting the switch.
      * @param string $nonce Nonce for verifying the method change request.
+     * @param string $redirect_url URL to redirect the user to after successful login
      * @param bool $interim_login Whether the login is interim (used for iframe logins).
      * @param string|bool $remember_me Value of the "Remember Me" checkbox or false.
      *
      * @return string URL to redirect the user to the keystroke dynamics 2FA method.
      */
-    public static function use_keystroke_dynamics_method_url($user_id, $nonce, $interim_login, $remember_me)
+    public static function use_keystroke_dynamics_method_url($user_id, $nonce, $redirect_url, $interim_login, $remember_me)
     {
         $user_login = self::get_user_login($user_id);
         $args = [
@@ -286,6 +287,7 @@ class CTUFIT2FAKD_Core
             'user_login' => $user_login,
             'method' => self::KEYSTROKE_DYNAMICS_METHOD,
             'nonce' => $nonce,
+            'redirect_url' => $redirect_url,
         ];
 
         if ($interim_login) {
@@ -304,12 +306,13 @@ class CTUFIT2FAKD_Core
      *
      * @param int $user_id ID of the user requesting the switch.
      * @param string $nonce Nonce for verifying the method change request.
+     * @param string $redirect_url URL to redirect the user to after successful login
      * @param bool $interim_login Whether the login is interim (used for iframe logins).
      * @param string|bool $remember_me Value of the "Remember Me" checkbox or false.
      *
      * @return string URL to redirect the user to the email-based 2FA method.
      */
-    public static function use_email_method_url($user_id, $nonce, $interim_login, $remember_me)
+    public static function use_email_method_url($user_id, $nonce, $redirect_url, $interim_login, $remember_me)
     {
         $user_login = self::get_user_login($user_id);
         $args = [
@@ -317,6 +320,7 @@ class CTUFIT2FAKD_Core
             'user_login' => $user_login,
             'method' => self::EMAIL_METHOD,
             'nonce' => $nonce,
+            'redirect_url' => $redirect_url,
         ];
 
         if ($interim_login) {
@@ -341,7 +345,7 @@ class CTUFIT2FAKD_Core
         $nonce = !empty($_REQUEST['nonce']) ? sanitize_text_field($_REQUEST['nonce']) : '';
         $remember_me = !empty($_REQUEST['remember_me']) ? self::REMEMBER_ME_VALUE : false;
         $method = !empty($_REQUEST['method']) ? sanitize_text_field($_REQUEST['method']) : '';
-        $redirect_url = !empty($_REQUEST['redirect_to']) ? sanitize_text_field($_REQUEST['redirect_to']) : home_url();
+        $redirect_url = !empty($_REQUEST['redirect_url']) ? esc_url($_REQUEST['redirect_url']) : esc_url(home_url());
         $interim_login = isset($_REQUEST['interim-login']);
 
         $user = get_user_by('login', $user_login);
