@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateSampleNumber(){
-        progress.innerText = `${state.profile.length + 1} / ${ctufit2fakdVariables.sampleCount}`;
+        progress.innerText = `${state.profile.length} / ${ctufit2fakdVariables.sampleCount}`;
 
     }
 
