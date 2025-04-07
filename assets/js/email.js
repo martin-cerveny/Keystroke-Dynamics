@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("ctufit2fakd-form");
     const codeInput = document.getElementById("ctufit2fakd-code-input");
     const resendButton = document.getElementById("ctufit2fakd-resend-button");
-    const changeMethodLink = document.getElementById('ctufit2fakd-change-method-link');
+
 
     resendCode();
 
@@ -49,13 +49,10 @@ document.addEventListener("DOMContentLoaded", function () {
             hideMessage();
             resendButton.disabled = true;
             codeInput.disabled = true;
-            changeMethodLink.disabled = true;
-
         }, () => {
             codeInput.value = "";
             resendButton.disabled = false;
             codeInput.disabled = false;
-            changeMethodLink.disabled = false;
             codeInput.focus();
         });
     }

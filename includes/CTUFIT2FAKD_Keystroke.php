@@ -392,7 +392,7 @@ class CTUFIT2FAKD_Keystroke
             return rest_ensure_response(array(
                 'success' => false,
                 'nonce' => $new_nonce,
-                'message' => __("Your typing does not match. Please try again.", 'ctufit2fakd')
+                'message' => esc_html__('Your typing does not match. Please try again.', 'ctufit2fakd')
             ));
         }
     }
@@ -724,7 +724,7 @@ class CTUFIT2FAKD_Keystroke
 
         return rest_ensure_response(array(
             'success' => false,
-            'message' => __("No phrase found for the selected language.", 'ctufit2fakd'),
+            'message' => esc_html__('No phrase found for the selected language.', 'ctufit2fakd')
         ));
 
     }
@@ -905,7 +905,6 @@ class CTUFIT2FAKD_Keystroke
                 'nonce' => $nonce,
                 'changePhraseUrl' => $change_phrase_url,
                 'selectPhraseMessage' => esc_html__('You must select a phrase.', 'ctufit2fakd')
-
             )
         );
         $languages = self::get_all_phrases_languages();

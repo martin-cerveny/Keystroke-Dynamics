@@ -11,7 +11,9 @@ document.addEventListener("DOMContentLoaded", function () {
             phrase_id: ctufit2fakdVariables.phraseId
         }), (responseData) => {
             if (responseData && responseData.success) {
-                sessionStorage.setItem('ctufit2fakd_profile_calibrated', 'Profile calibrated successfully!');
+                if(responseData.message){
+                    sessionStorage.setItem('ctufit2fakd_profile_calibrated', responseData.message);
+                }
                 redirectBack();
             } else {
                 showMessage(result.message, 'error');

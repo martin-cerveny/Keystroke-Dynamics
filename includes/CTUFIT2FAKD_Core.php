@@ -266,6 +266,8 @@ class CTUFIT2FAKD_Core
                 wp_die(esc_html__('Unsupported 2FA method.', 'ctufit2fakd'));
         }
 
+
+
     }
 
     /**
