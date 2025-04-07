@@ -494,7 +494,7 @@ class CTUFIT2FAKD_Keystroke
 
             $template[] = [
                 'mean' => $times_count < $required_count ? null : self::mean($times),
-                'derivation' => $times_count < $required_count ? null : self::standard_derivation($times),
+                'derivation' => $times_count < $required_count ? null : self::mean_absolute_deviation($times),
             ];
 
         }
@@ -515,6 +515,27 @@ class CTUFIT2FAKD_Keystroke
             return (float)array_sum($values) / $n;
         }
         return null;
+    }
+
+    /**
+     * Calculates the mean absolute deviation of a list of values.
+     *
+     * @param array $values List of numeric values.
+     *
+     * @return float|null mean absolute deviation, or null if input is too short.
+     */
+    public static function mean_absolute_deviation(array $values)
+    {
+        $n = count($values);
+        if ($n < 1) {
+            return null;
+        }
+        $mean = self::mean($values);
+        $sum = 0.0;
+        foreach ($values as $value) {
+            $sum += abs($value - $mean);
+        }
+        return $sum / $n;
     }
 
     /**
