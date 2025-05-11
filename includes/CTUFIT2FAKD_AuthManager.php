@@ -83,13 +83,31 @@ class CTUFIT2FAKD_AuthManager
      * @param array $nonce Associative array containing nonce data.
      * @return string|false Hashed string, or false on failure.
      */
-    protected static function hash_nonce($nonce)
+    public static function hash_nonce($nonce)
     {
         $message = wp_json_encode($nonce);
         if (!$message) {
             return false;
         }
         return wp_hash($message, 'nonce');
+    }
+
+    /**
+     * Generates a random nonce string.
+     *
+     * Tries to generate secure random bytes using PHP's random_bytes().
+     * If that fails, falls back to hashing the user login combined with entropy.
+     *
+     * @param int $user_id ID of the user to retrieve login name for fallback hashing.
+     * @return string Hexadecimal string representing the nonce (2 × NONCE_LENGTH_IN_BYTES characters).
+     */
+    public static function random_bytes($user_id){
+        try {
+           return bin2hex(random_bytes(self::NONCE_LENGTH_IN_BYTES));
+        } catch (Exception $ex) {
+            $user_login = CTUFIT2FAKD_Core::get_user_login($user_id);
+            return wp_hash($user_login . wp_rand() . microtime(), 'nonce');
+        }
     }
 
     /**
@@ -110,11 +128,7 @@ class CTUFIT2FAKD_AuthManager
             'expiration' => time() + self::LOGIN_NONCE_TTL,
         );
 
-        try {
-            $nonce['key'] = bin2hex(random_bytes(self::NONCE_LENGTH_IN_BYTES));
-        } catch (Exception $ex) {
-            $nonce['key'] = wp_hash($user->user_login . wp_rand() . microtime(), 'nonce');
-        }
+        $nonce['key'] = self::random_bytes($user_id);
 
         // Store the nonce hashed to avoid leaking it via database access.
         $hashed_key = self::hash_nonce($nonce);
@@ -165,11 +179,10 @@ class CTUFIT2FAKD_AuthManager
         $hashes_match = $unverified_hash && hash_equals($login_nonce['key'], $unverified_hash);
 
         if ($hashes_match && time() < $login_nonce['expiration']) {
+            // single-use of nonce requires its invalidation after user
+            self::delete_nonce($user_id);
             return true;
         }
-
-        // Require a fresh nonce if verification fails.
-        self::delete_nonce($user_id, $type);
 
         return false;
     }
@@ -200,6 +213,7 @@ class CTUFIT2FAKD_AuthManager
      */
     public static function log_user_in($user_id, $remember_me = false)
     {
+        CTUFIT2FAKD_Keystroke::reset_failed_auth_attempts($user_id);
         remove_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
         wp_set_auth_cookie( $user_id, $remember_me );
     }

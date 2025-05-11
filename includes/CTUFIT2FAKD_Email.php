@@ -191,7 +191,6 @@ class CTUFIT2FAKD_Email
         $user_id = $user->ID;
 
         if (!CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce)) {
-            CTUFIT2FAKD_AuthManager::delete_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
             ));
@@ -265,7 +264,6 @@ class CTUFIT2FAKD_Email
         $nonce = $request->get_param('nonce');
 
         if (!CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce)) {
-            CTUFIT2FAKD_AuthManager::delete_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
             ));
@@ -291,21 +289,18 @@ class CTUFIT2FAKD_Email
      */
     public static function generate_code($user_id)
     {
-        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        $randomCode = '';
-
-        for ($i = 0; $i < self::CODE_LENGTH; $i++) {
-            $randomCode .= $characters[random_int(0, strlen($characters) - 1)];
-        }
+        $random_bytes_base_16 = CTUFIT2FAKD_AuthManager::random_bytes($user_id);
+        $random_bytes_base_36 = base_convert($random_bytes_base_16, 16, 36);
+        $random_code = strtoupper(substr($random_bytes_base_36, 0, self::CODE_LENGTH));
 
         $data = array(
-            'code'      => wp_hash($randomCode),
+            'code'      => wp_hash($random_code),
             'timestamp' => time(),
         );
 
         self::store_code_data($user_id, $data);
 
-        return $randomCode;
+        return $random_code;
     }
 
     /**

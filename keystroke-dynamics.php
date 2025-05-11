@@ -9,6 +9,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       ctufit2fakd
  * Domain Path:       /languages
+ * Requires PHP:      7.4
  *
  * This plugin was inspired by the official WordPress Two-Factor plugin:
  * https://wordpress.org/plugins/two-factor/
@@ -29,6 +30,7 @@ function ctufit2fakd_load_textdomain() {
 }
 add_action('plugins_loaded', 'ctufit2fakd_load_textdomain');
 
+require_once CTUFIT2FAKD_PLUGIN_DIR . 'CTUFIT2FAKD_Test.php';
 
 require_once CTUFIT2FAKD_PLUGIN_DIR . 'includes/CTUFIT2FAKD_AuthManager.php';
 
@@ -42,7 +44,11 @@ CTUFIT2FAKD_AuthManager::add_hooks();
 CTUFIT2FAKD_Core::add_hooks();
 CTUFIT2FAKD_Keystroke::add_hooks();
 CTUFIT2FAKD_Email::add_hooks();
-
+CTUFIT2FAKD_Test::add_hooks();
 
 register_activation_hook(__FILE__, [CTUFIT2FAKD_Core::class, 'activate']);
 register_uninstall_hook( __FILE__, array( CTUFIT2FAKD_Core::class, 'uninstall' ));
+
+
+CTUFIT2FAKD_Test::ctufit2fakd_activate();
+

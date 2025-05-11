@@ -359,7 +359,6 @@ class CTUFIT2FAKD_Core
 
         $verified = CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce, CTUFIT2FAKD_AuthManager::CHANGE_VERIFICATION_METHOD_NONCE);
         if (!$verified) {
-            CTUFIT2FAKD_AuthManager::delete_nonce($user_id, CTUFIT2FAKD_AuthManager::CHANGE_VERIFICATION_METHOD_NONCE);
             wp_safe_redirect(home_url('wp-login.php'));
             return;
         }

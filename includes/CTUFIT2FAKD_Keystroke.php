@@ -63,11 +63,21 @@ class CTUFIT2FAKD_Keystroke
      */
     const REST_API_CALIBRATE_KEYSTROKE_ROUTE = '/calibrate-keystroke';
 
-
     /**
      * REST API route for changing the phrase during calibration.
      */
     const REST_API_CALIBRATE_CHANGE_PHRASE_ROUTE = '/calibrate-change-phrase-keystroke';
+
+    /**
+     * User meta key for storing the number of consecutive failed keystroke authentication attempts.
+     */
+    const FAILED_ATTEMPTS_META_KEY = 'ctufit2fakd_failed_keystroke_attempts';
+
+    /**
+     * Maximum allowed number of consecutive failed keystroke authentication attempts
+     * before fallback or additional verification is triggered.
+     */
+    const MAX_CONSECUTIVE_FAILED_ATTEMPTS = 10;
 
     /**
      * Registers all hooks for this 2FA method.
@@ -364,9 +374,17 @@ class CTUFIT2FAKD_Keystroke
         $remember_me = $request->get_param('remember_me');
 
         if (!CTUFIT2FAKD_AuthManager::verify_nonce($user_id, $nonce)) {
-            CTUFIT2FAKD_AuthManager::delete_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
+            ));
+        }
+
+        if(self::too_many_failed_login_attempts($user_id)){
+            $new_nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id);
+            return rest_ensure_response(array(
+                'success' => false,
+                'nonce' => $new_nonce,
+                'message' => esc_html__('Too many incorrect attempts. Use email verification.', 'ctufit2fakd')
             ));
         }
 
@@ -378,16 +396,15 @@ class CTUFIT2FAKD_Keystroke
         $score_threshold = self::get_threshold($profile_vectors);
 
         if ($score <= $score_threshold) {
-
             self::update_profile($user->ID, $sample);
             CTUFIT2FAKD_AuthManager::log_user_in($user_id, $remember_me);
-
             return rest_ensure_response(array(
                 'success' => true,
                 'message' => __("Success.", 'ctufit2fakd')
             ));
 
         } else {
+            self::register_failed_auth_attempt($user_id);
             $new_nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
@@ -445,14 +462,14 @@ class CTUFIT2FAKD_Keystroke
         $total = 0;
         foreach ($sample_vector as $i => $sample_value) {
             $mean = $template_vector[$i]['mean'];
-            $derivation = $template_vector[$i]['derivation'];
-            if ($derivation === 0.0) {
-                $derivation = 1;
+            $deviation = $template_vector[$i]['deviation'];
+            if ($deviation === 0.0) {
+                $deviation = 1;
             }
 
-            if (!empty($mean) && !empty($derivation) && !empty($sample_value)) {
+            if (!empty($mean) && !empty($deviation) && !empty($sample_value)) {
 
-                $distance += abs((float)$sample_value - (float)$mean) / (float)$derivation;
+                $distance += abs((float)$sample_value - (float)$mean) / (float)$deviation;
                 $total++;
             }
         }
@@ -465,7 +482,7 @@ class CTUFIT2FAKD_Keystroke
      *
      * @param array $profile_vectors List of vectors from profile samples.
      *
-     * @return array Template vector containing mean and derivation per dimension.
+     * @return array Template vector containing mean and deviation per dimension.
      */
     public static function profile_vectors_to_template($profile_vectors)
     {
@@ -494,7 +511,7 @@ class CTUFIT2FAKD_Keystroke
 
             $template[] = [
                 'mean' => $times_count < $required_count ? null : self::mean($times),
-                'derivation' => $times_count < $required_count ? null : self::mean_absolute_deviation($times),
+                'deviation' => $times_count < $required_count ? null : self::standard_deviation($times),
             ];
 
         }
@@ -545,7 +562,7 @@ class CTUFIT2FAKD_Keystroke
      *
      * @return float|null Standard deviation, or null if input is too short.
      */
-    public static function standard_derivation(array $values)
+    public static function standard_deviation(array $values)
     {
         $n = count($values);
         if ($n < 2) {
@@ -556,22 +573,41 @@ class CTUFIT2FAKD_Keystroke
         foreach ($values as $value) {
             $sumSquaredDiffs += pow($value - $mean, 2);
         }
-        return sqrt($sumSquaredDiffs / ($n - 1));
+        return sqrt($sumSquaredDiffs / ($n));
     }
 
     /**
-     * Calculates the matching threshold for the user's keystroke profile.
+     * Computes the matching threshold for a user's keystroke dynamics profile.
      *
-     * Each profile sample is compared against the rest using a leave-one-out strategy.
-     * The final threshold is selected so that the configured percentile of those samples
-     * would pass.
+     * Uses a leave-one-out strategy to evaluate similarity scores between all profile vectors.
+     * Based on the configured percentile, it selects a score that serves as the threshold
+     * for determining whether a new sample matches the existing profile.
+     *
+     * @param array $profile_vectors The user's keystroke profile vectors.
+     *
+     * @return float The computed threshold score for matching.
+     */
+    public static function get_threshold($profile_vectors)
+    {
+        $scores = self::get_profile_vectors_scores($profile_vectors);
+
+        $index = (int) floor(self::PROFILE_CALIBRATION_SAMPLE_COUNT * self::MATCHER_SCORE_THRESHOLD_PERCENTILE);
+
+        return $scores[$index];
+    }
+
+    /**
+     * Calculates similarity scores for all profile vectors using a leave-one-out approach.
+     *
+     * Each profile vector is compared against the remaining ones to simulate
+     * a leave-one-out evaluation. Based on the results, a threshold is determined
+     * so that a configured percentile of the samples would be accepted.
      *
      * @param array $profile_vectors The user's profile vectors.
      *
-     * @return float Matching threshold for this profile.
+     * @return array Sorted array of scores from smallest to largest.
      */
-
-    public static function get_threshold($profile_vectors)
+    public static function get_profile_vectors_scores($profile_vectors)
     {
         $results = [];
 
@@ -588,10 +624,9 @@ class CTUFIT2FAKD_Keystroke
 
         sort($results);
 
-        $index = (int) floor(self::PROFILE_CALIBRATION_SAMPLE_COUNT * self::MATCHER_SCORE_THRESHOLD_PERCENTILE);
-
-        return $results[$index];
+        return $results;
     }
+
 
     /**
      * Updates the user's profile by replacing the oldest sample with the new one.
@@ -952,7 +987,7 @@ class CTUFIT2FAKD_Keystroke
     {
         global $wpdb;
 
-        $table = $wpdb->prefix . 'ctufit2fakd_languages_of_phrases';
+        $table = $wpdb->prefix . self::LANGUAGES_OF_PHRASES_DB_KEY;
 
         $results = $wpdb->get_results("
             SELECT id, code, name
@@ -1233,6 +1268,7 @@ class CTUFIT2FAKD_Keystroke
         $user_meta_keys = array(
             self::PROFILE_DATABASE_KEY,
             self::PHRASE_FOR_USER_DATABASE_KEY,
+            self::FAILED_ATTEMPTS_META_KEY
         );
         foreach ($user_meta_keys as $meta_key) {
             delete_metadata('user', null, $meta_key, null, true);
@@ -1248,4 +1284,33 @@ class CTUFIT2FAKD_Keystroke
             $wpdb->query("DROP TABLE IF EXISTS $name_with_prefix");
         }
     }
+
+
+    /**
+     * Increments the number of consecutive failed keystroke authentication attempts for the user.
+     *
+     * @param int $user_id User ID.
+     * @return int The updated number of failed attempts.
+     */
+    public static function register_failed_auth_attempt($user_id) {
+        $raw = get_user_meta($user_id, self::FAILED_ATTEMPTS_META_KEY, true);
+        $attempts = is_numeric($raw) ? (int) $raw : 0;
+
+        $attempts++;
+        update_user_meta($user_id, self::FAILED_ATTEMPTS_META_KEY, $attempts);
+        return $attempts;
+    }
+
+    /**
+     * Resets the count of failed keystroke authentication attempts for the user.
+     *
+     * Should be called after successful authentication.
+     *
+     * @param int $user_id User ID.
+     * @return void
+     */
+    public static function reset_failed_auth_attempts($user_id) {
+        update_user_meta($user_id, self::FAILED_ATTEMPTS_META_KEY, 0);
+    }
+
 }
