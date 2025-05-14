@@ -1,7 +1,6 @@
 <?php
 /*
  * Plugin Name:       2FA via Keystroke Dynamics
- * Plugin URI:        TODO public github repo
  * Description:       Adds a second factor authentication method using keystroke dynamics and email verification.
  * Version:           1.0.0
  * Author:            Martin Červený

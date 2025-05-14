@@ -1,24 +1,40 @@
+# Copyright (C) 2025 Martin Červený
+# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: \n"
+"Project-Id-Version: 2FA via Keystroke Dynamics 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ctufit2fakd\n"
-"POT-Creation-Date: 2025-04-04T10:49:48+00:00\n"
-"PO-Revision-Date: 2025-04-04 13:05+0200\n"
+"POT-Creation-Date: 2025-05-14T07:39:18+00:00\n"
+"PO-Revision-Date: 2025-05-14 09:49+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: cs_CZ\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.5\n"
-"X-Poedit-Basepath: .\n"
+"X-Generator: Poedit 3.6\n"
+"X-Domain: ctufit2fakd\n"
 
 #. Plugin Name of the plugin
-#: keystroke-dynamics.php templates/verify_keystroke.php:17
+#: keystroke_dynamics.php templates/verify_keystroke.php:17
 msgid "2FA via Keystroke Dynamics"
 msgstr "Dvoufázové ověření dynamikou psaní"
 
-#: includes/CTUFIT2FAKD_AuthManager.php:293
+#. Description of the plugin
+#: keystroke_dynamics.php
+msgid ""
+"Adds a second factor authentication method using keystroke dynamics and "
+"email verification."
+msgstr ""
+"Přidává metodu dvoufaktorového ověření pomocí dynamiky úhozů na "
+"klávesnici a ověření emailem."
+
+#. Author of the plugin
+#: keystroke_dynamics.php
+msgid "Martin Červený"
+msgstr "Martin Červený"
+
+#: includes/CTUFIT2FAKD_AuthManager.php:307
 msgid "Error: API login for user disabled."
 msgstr "Chyba: API přihlášení pro tohoto uživatele je zakázáno."
 
@@ -38,7 +54,7 @@ msgstr "Kalibrovat profil"
 
 #: includes/CTUFIT2FAKD_Core.php:150
 msgid "Settings saved."
-msgstr "Nastavení uloženo"
+msgstr "Nastavení uloženo."
 
 #: includes/CTUFIT2FAKD_Core.php:159
 msgid "Warning: Your typing profile is not calibrated."
@@ -60,53 +76,52 @@ msgstr "Nepodporovaná metoda dvoufázového ověření."
 msgid "Sending..."
 msgstr "Odesílání..."
 
-#: includes/CTUFIT2FAKD_Email.php:197 includes/CTUFIT2FAKD_Email.php:272
-#: includes/CTUFIT2FAKD_Keystroke.php:370
-msgid "Something went wrong. Please repeat the login process."
-msgstr "Něco se pokazilo. Prosím, opakujte přihlášení."
-
-#: includes/CTUFIT2FAKD_Email.php:206
+#: includes/CTUFIT2FAKD_Email.php:204
 msgid "Code expired."
 msgstr "Kód vypršel."
 
-#: includes/CTUFIT2FAKD_Email.php:207
+#: includes/CTUFIT2FAKD_Email.php:205
 msgid "Invalid code."
 msgstr "Neplatný kód."
 
-#: includes/CTUFIT2FAKD_Email.php:283
+#: includes/CTUFIT2FAKD_Email.php:279
 msgid "Email sent."
-msgstr "E-mail byl odeslán."
+msgstr "Email byl odeslán."
 
-#: includes/CTUFIT2FAKD_Email.php:400
+#: includes/CTUFIT2FAKD_Email.php:393
 msgid "Verification Code"
 msgstr "Ověřovací kód"
 
-#: includes/CTUFIT2FAKD_Email.php:401
+#: includes/CTUFIT2FAKD_Email.php:394
 msgid "Your verification code is: %s"
 msgstr "Váš ověřovací kód je: %s"
 
-#: includes/CTUFIT2FAKD_Keystroke.php:388
+#: includes/CTUFIT2FAKD_Keystroke.php:387
+msgid "Too many incorrect attempts. Use email verification."
+msgstr "Příliš mnoho nesprávných pokusů. Použijte ověření emailem."
+
+#: includes/CTUFIT2FAKD_Keystroke.php:403
 msgid "Success."
 msgstr "Úspěšně."
 
-#: includes/CTUFIT2FAKD_Keystroke.php:396
+#: includes/CTUFIT2FAKD_Keystroke.php:412
 msgid "Your typing does not match. Please try again."
 msgstr "Váš způsob psaní neodpovídá. Zkuste to prosím znovu."
 
-#: includes/CTUFIT2FAKD_Keystroke.php:638
+#: includes/CTUFIT2FAKD_Keystroke.php:693
 msgid "Profile successfully updated."
 msgstr "Profil byl úspěšně aktualizován."
 
-#: includes/CTUFIT2FAKD_Keystroke.php:728
+#: includes/CTUFIT2FAKD_Keystroke.php:783
 msgid "No phrase found for the selected language."
 msgstr "Pro vybraný jazyk nebyla nalezena žádná fráze."
 
-#: includes/CTUFIT2FAKD_Keystroke.php:818
-#: includes/CTUFIT2FAKD_Keystroke.php:1014
+#: includes/CTUFIT2FAKD_Keystroke.php:873
+#: includes/CTUFIT2FAKD_Keystroke.php:1068
 msgid "Your input contains too many typos. Please try again."
 msgstr "Váš vstup obsahuje příliš mnoho překlepů. Zkuste to prosím znovu."
 
-#: includes/CTUFIT2FAKD_Keystroke.php:908
+#: includes/CTUFIT2FAKD_Keystroke.php:963
 msgid "You must select a phrase."
 msgstr "Musíte vybrat frázi."
 
@@ -153,11 +168,11 @@ msgstr "Povolit"
 
 #: templates/verify_email_code.php:13
 msgid "2FA via Email"
-msgstr "2FA E-mail"
+msgstr "2FA Email"
 
 #: templates/verify_email_code.php:28
 msgid "Email code"
-msgstr "E-mailový kód"
+msgstr "Emailový kód"
 
 #: templates/verify_email_code.php:33
 msgid "Resend Code"
@@ -173,4 +188,4 @@ msgstr "Odeslat"
 
 #: templates/verify_keystroke.php:51
 msgid "Use email instead"
-msgstr "Použít e-mail"
+msgstr "Použít email"
