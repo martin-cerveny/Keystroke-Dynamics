@@ -379,7 +379,7 @@ class CTUFIT2FAKD_Keystroke
             ));
         }
 
-        if(self::too_many_failed_login_attempts($user_id)){
+        if(self::get_failed_auth_attempts($user_id) >= self::MAX_CONSECUTIVE_FAILED_ATTEMPTS){
             $new_nonce = CTUFIT2FAKD_AuthManager::create_nonce($user_id);
             return rest_ensure_response(array(
                 'success' => false,
@@ -1285,6 +1285,16 @@ class CTUFIT2FAKD_Keystroke
         }
     }
 
+    /**
+     * Returns the number of consecutive failed keystroke authentication attempts for the user.
+     *
+     * @param int $user_id User ID.
+     * @return int Number of failed attempts.
+     */
+    public static function get_failed_auth_attempts($user_id) {
+        $raw = get_user_meta($user_id, self::FAILED_ATTEMPTS_META_KEY, true);
+        return is_numeric($raw) ? (int) $raw : 0;
+    }
 
     /**
      * Increments the number of consecutive failed keystroke authentication attempts for the user.
@@ -1293,10 +1303,7 @@ class CTUFIT2FAKD_Keystroke
      * @return int The updated number of failed attempts.
      */
     public static function register_failed_auth_attempt($user_id) {
-        $raw = get_user_meta($user_id, self::FAILED_ATTEMPTS_META_KEY, true);
-        $attempts = is_numeric($raw) ? (int) $raw : 0;
-
-        $attempts++;
+        $attempts = self::get_failed_auth_attempts($user_id) + 1;
         update_user_meta($user_id, self::FAILED_ATTEMPTS_META_KEY, $attempts);
         return $attempts;
     }
