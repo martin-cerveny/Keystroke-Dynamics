@@ -13,7 +13,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     form.addEventListener("submit", function (e) {
         e.preventDefault();
-        submitCode();
+        const code = codeInput.value.toUpperCase();
+        submitCode(code);
     });
 
     codeInput.addEventListener('input', function () {
