@@ -3,6 +3,8 @@
 Two-Factor Authentication (2FA) plugin for WordPress using **Keystroke Dynamics** and **Email Verification**.  
 This plugin adds an extra layer of security by analyzing how users type.
 
+> 🎓 **Academic Project:** This plugin was developed as part of a Bachelor's thesis at FIT CTU. The full text of the thesis is available [here](https://dspace.cvut.cz/entities/publication/965073e0-8d89-4e21-ab4c-3807c71bea40).
+
 ---
 
 ## 🔐 How It Works
